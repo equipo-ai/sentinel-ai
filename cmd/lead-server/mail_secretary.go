@@ -23,7 +23,7 @@ const (
 	defaultHostingerMailAPIBase = "https://api.mail.hostinger.com"
 	defaultHermesBin            = "/root/.local/bin/hermes"
 	defaultOpenRouterBaseURL    = "https://openrouter.ai/api/v1/chat/completions"
-	defaultOpenRouterModel      = "meta-llama/llama-3.3-70b-instruct:free"
+	defaultOpenRouterModel      = "nvidia/nemotron-3.5-lightning:free"
 	maxMailWebhookBodyBytes     = 512 * 1024
 )
 
@@ -152,7 +152,7 @@ func detectCategoryDeterministic(mail IncomingMail) (category, priority string) 
 	return "custom_or_escalate", "normal"
 }
 
-func (s *Server) classifyIncomingEmail(ctx context.Context, mail IncomingMail) MailClassification {
+func (s *Server) classifyDeterministic(mail IncomingMail) MailClassification {
 	project := s.detectProjectDeterministic(mail)
 	category, priority := detectCategoryDeterministic(mail)
 	cls := MailClassification{
@@ -164,13 +164,18 @@ func (s *Server) classifyIncomingEmail(ctx context.Context, mail IncomingMail) M
 	if cls.Summary == "" {
 		cls.Summary = "Incoming email from " + mail.From
 	}
+	return cls
+}
+
+func (s *Server) classifyIncomingEmail(ctx context.Context, mail IncomingMail) MailClassification {
+	cls := s.classifyDeterministic(mail)
 
 	// Optional LLM enrichment for custom/escalate items only (never overrides PayPal fail-closed rule).
-	if strings.TrimSpace(s.cfg.OpenRouterAPIKey) == "" || category == "paypal_payment_notice" {
+	if strings.TrimSpace(s.cfg.OpenRouterAPIKey) == "" || cls.Category == "paypal_payment_notice" {
 		return cls
 	}
 
-	enrichCtx, cancel := context.WithTimeout(ctx, 10*time.Second)
+	enrichCtx, cancel := context.WithTimeout(ctx, 15*time.Second)
 	defer cancel()
 
 	enriched, err := s.enrichWithOpenRouter(enrichCtx, mail, cls)
@@ -397,14 +402,13 @@ func (s *Server) handleMailWebhook(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	ctx, cancel := context.WithTimeout(r.Context(), 30*time.Second)
-	defer cancel()
-
-	cls := s.classifyIncomingEmail(ctx, mail)
+	cls := s.classifyDeterministic(mail)
 	now := time.Now().UTC()
 
 	switch cls.Category {
 	case "paypal_payment_notice":
+		ctx, cancel := context.WithTimeout(r.Context(), 15*time.Second)
+		defer cancel()
 		// FAIL-CLOSED: Emails can be spoofed or report PENDING payments.
 		// Never issue a license here; authoritative fulfillment happens strictly in /api/paypal/webhook & /api/paypal/capture.
 		rec := MailTriageRecord{
@@ -427,6 +431,8 @@ func (s *Server) handleMailWebhook(w http.ResponseWriter, r *http.Request) {
 		})
 
 	case "standard_package_receipt":
+		ctx, cancel := context.WithTimeout(r.Context(), 15*time.Second)
+		defer cancel()
 		receiptText := fmt.Sprintf(
 			"Hola,\n\nHemos recibido tu mensaje sobre los paquetes estándar de Sentinel-IA (Enterprise Solo 149 EUR/año y Enterprise Team 490 EUR/año).\n\n"+
 				"Para tu seguridad, la licencia offline Ed25519 se envía automáticamente en cuanto PayPal confirma la liquidación real de fondos (estado COMPLETED).\n"+
@@ -460,47 +466,73 @@ func (s *Server) handleMailWebhook(w http.ResponseWriter, r *http.Request) {
 		})
 
 	default:
-		brief := MailEscalationBrief{
-			ReceivedAt:     now,
-			Mail:           mail,
-			Classification: cls,
-			Instructions:   "Escalado automático desde Hostinger Mail Secretary a Hermes. Preparar propuesta a medida, detectar riesgos y solicitar supervisión humana si procede.",
-		}
-		escalateFn := s.hermesEscalator
-		if escalateFn == nil {
-			escalateFn = s.defaultEscalateToHermes
-		}
-		hermesReply, herr := escalateFn(ctx, brief)
-		action := "ESCALATED_TO_HERMES"
-		errMsg := ""
-		if herr != nil {
-			action = "ESCALATION_FALLBACK_OWNER"
-			errMsg = herr.Error()
-			log.Printf("[mail-secretary] Hermes escalation failed: %v", herr)
-		}
-		rec := MailTriageRecord{
+		queuedRec := MailTriageRecord{
 			Timestamp:      now,
-			Action:         action,
+			Action:         "ESCALATION_QUEUED",
 			Mail:           mail,
 			Classification: cls,
-			HermesReply:    hermesReply,
-			Error:          errMsg,
 		}
-		_ = s.appendMailTriageRecord(rec)
+		_ = s.appendMailTriageRecord(queuedRec)
 
-		ownerBody := fmt.Sprintf("Proyecto: %s\nCategoría: %s\nDe: %s\nAsunto: %s\nResumen: %s\nAcción: %s\n",
-			cls.Project, cls.Category, mail.From, mail.Subject, cls.Summary, action)
-		if hermesReply != "" {
-			ownerBody += "\n--- Análisis Hermes ---\n" + hermesReply + "\n"
-		}
-		if errMsg != "" {
-			ownerBody += "\nError escalado Hermes: " + errMsg + "\n"
-		}
-		s.sendOwnerAlert(ctx, "mail-esc-"+mail.MessageID+"-"+mail.UID, fmt.Sprintf("[Secretaria → Hermes · %s] %s", cls.Project, mail.Subject), ownerBody)
+		// Process enrichment, Hermes handoff, and owner alert asynchronously so Hostinger webhook
+		// always receives an immediate 202 Accepted without hitting HTTP WriteTimeout.
+		s.bgWG.Add(1)
+		go func(m IncomingMail, baseCls MailClassification, receivedAt time.Time) {
+			defer s.bgWG.Done()
 
-		writeJSON(w, http.StatusOK, map[string]any{
+			finalCls := s.classifyIncomingEmail(context.Background(), m)
+			if finalCls.Category == "" {
+				finalCls = baseCls
+			}
+
+			brief := MailEscalationBrief{
+				ReceivedAt:     receivedAt,
+				Mail:           m,
+				Classification: finalCls,
+				Instructions:   "Escalado automático desde Hostinger Mail Secretary a Hermes. Preparar propuesta a medida, detectar riesgos y solicitar supervisión humana si procede.",
+			}
+			escalateFn := s.hermesEscalator
+			if escalateFn == nil {
+				escalateFn = s.defaultEscalateToHermes
+			}
+
+			hermesCtx, hermesCancel := context.WithTimeout(context.Background(), 120*time.Second)
+			hermesReply, herr := escalateFn(hermesCtx, brief)
+			hermesCancel()
+
+			action := "ESCALATED_TO_HERMES"
+			errMsg := ""
+			if herr != nil {
+				action = "ESCALATION_FALLBACK_OWNER"
+				errMsg = herr.Error()
+				log.Printf("[mail-secretary] Hermes escalation failed: %v", herr)
+			}
+			rec := MailTriageRecord{
+				Timestamp:      time.Now().UTC(),
+				Action:         action,
+				Mail:           m,
+				Classification: finalCls,
+				HermesReply:    hermesReply,
+				Error:          errMsg,
+			}
+			_ = s.appendMailTriageRecord(rec)
+
+			ownerBody := fmt.Sprintf("Proyecto: %s\nCategoría: %s\nDe: %s\nAsunto: %s\nResumen: %s\nEnriquecido IA: %v\nAcción: %s\n",
+				finalCls.Project, finalCls.Category, m.From, m.Subject, finalCls.Summary, finalCls.EnrichedByAI, action)
+			if hermesReply != "" {
+				ownerBody += "\n--- Análisis Hermes ---\n" + hermesReply + "\n"
+			}
+			if errMsg != "" {
+				ownerBody += "\nError escalado Hermes: " + errMsg + "\n"
+			}
+			alertCtx, alertCancel := context.WithTimeout(context.Background(), 15*time.Second)
+			defer alertCancel()
+			s.sendOwnerAlert(alertCtx, "mail-esc-"+m.MessageID+"-"+m.UID, fmt.Sprintf("[Secretaria → Hermes · %s] %s", finalCls.Project, m.Subject), ownerBody)
+		}(mail, cls, now)
+
+		writeJSON(w, http.StatusAccepted, map[string]any{
 			"ok":      true,
-			"action":  action,
+			"action":  "ESCALATION_QUEUED",
 			"project": cls.Project,
 		})
 	}

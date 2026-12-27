@@ -123,7 +123,12 @@ type Server struct {
 	fulfilledByCapture map[string]OrderRecord
 	fulfilledByOrder   map[string]OrderRecord
 	pendingByOrder     map[string]PendingOrderMeta
+	bgWG               sync.WaitGroup
 	hermesEscalator    func(ctx context.Context, brief MailEscalationBrief) (string, error)
+}
+
+func (s *Server) WaitBackground() {
+	s.bgWG.Wait()
 }
 
 func NewServer(cfg Config, httpClient *http.Client) *Server {
