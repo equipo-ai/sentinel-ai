@@ -15,17 +15,20 @@ concurrency:
 
 jobs:
   rust-policy:
-    name: Rust Policy Engine (${{ matrix.os }})
-    runs-on: ${{ matrix.os }}
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ubuntu-latest, macos-latest]
+    name: Rust Policy Engine (ubuntu-latest)
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
         with:
           components: rustfmt, clippy
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            security/rust-sandbox/target
+          key: cargo-rust-policy-linux-${{ hashFiles('security/rust-sandbox/Cargo.lock') }}
       - name: Check formatting
         run: cargo fmt --manifest-path security/rust-sandbox/Cargo.toml --check
       - name: Clippy (-D warnings)
@@ -36,12 +39,8 @@ jobs:
         run: cargo build --release --manifest-path security/rust-sandbox/Cargo.toml
 
   go-core:
-    name: Go Core & Conclave IPC (${{ matrix.os }})
-    runs-on: ${{ matrix.os }}
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [macos-latest, ubuntu-latest]
+    name: Go Core & Conclave IPC (ubuntu-latest)
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
@@ -49,7 +48,6 @@ jobs:
         with:
           go-version: '1.24'
       - name: Install SQLite dev headers (Linux)
-        if: runner.os == 'Linux'
         run: sudo apt-get update && sudo apt-get install -y libsqlite3-dev
       - name: Build Rust policy engine
         run: cargo build --release --manifest-path security/rust-sandbox/Cargo.toml
@@ -57,12 +55,18 @@ jobs:
         run: go vet ./...
       - name: go test -race
         run: go test -race -v ./...
-      - name: Build Go CLI
-        run: go build -o bin/sentinel ./cmd/sentinel
-      - name: Smoke test doctor & demo
+      - name: Build Go CLI & tools
+        run: |
+          mkdir -p bin
+          go build -o bin/sentinel ./cmd/sentinel
+          go build -o bin/sentinel-license-tool ./cmd/license-tool
+          go build -o bin/sentinel-lead-server ./cmd/lead-server
+      - name: Smoke test doctor, demo & debt-radar
         run: |
           ./bin/sentinel doctor --json
           ./bin/sentinel demo
+          ./bin/sentinel debt-radar --path . --json > /tmp/debt-radar.json
+          python3 -c 'import json; d=json.load(open("/tmp/debt-radar.json")); print("debt-radar critical:", d["summary"]["critical"], "score:", d["score"]); assert d["summary"]["critical"] == 0'
 
   editor-integrations:
     name: VS Code & Zed Integrations
@@ -84,28 +88,9 @@ jobs:
         run: |
           node -c editors/vscode/extension.js
           node -c editors/vscode/lib/sentinel_cli.js
-          node -e 'for (const p of ["editors/vscode/package.json","editors/zed/tasks.json"]) JSON.parse(require("fs").readFileSync(p,"utf8"));'
+          node -e 'for (const p of ["editors/vscode/package.json","editors/zed/tasks.json","integrations/mcp-universal.json","integrations/vscode-mcp.json"]) JSON.parse(require("fs").readFileSync(p,"utf8"));'
       - name: Run VS Code CLI integration tests
         run: node --test editors/vscode/test/sentinel_cli.test.js
-
-  ui-svelte-tauri:
-    name: Tauri v2 + Svelte UI
-    runs-on: macos-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: dtolnay/rust-toolchain@stable
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '22'
-      - name: Validate UI configs
-        run: |
-          node -e 'for (const p of ["ui/package.json","ui/src-tauri/tauri.conf.json","ui/src-tauri/capabilities/default.json"]) JSON.parse(require("fs").readFileSync(p,"utf8"));'
-          plutil -lint ui/src-tauri/Info.plist ui/src-tauri/Entitlements.plist
-      - name: Build Svelte frontend
-        working-directory: ui
-        run: npm install && npm run build
-      - name: Test Tauri Rust bridge (tokenizer)
-        run: cargo test --manifest-path ui/src-tauri/Cargo.toml --lib
 
   ebpf-linux-compile:
     name: Linux eBPF CO-RE Probe Compile
@@ -127,15 +112,13 @@ jobs:
           ls -lh security/rust-sandbox/ebpf/sentinel_lsm.bpf.o
 
   docs-and-scripts:
-    name: Docs, Shell Scripts & Plists
-    runs-on: macos-latest
+    name: Docs & Shell Scripts
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Lint packaging scripts & plists
+      - name: Syntax-check shell scripts
         run: |
-          bash -n scripts/macos/package_and_sign.sh scripts/macos/notarize_setup.sh
-          plutil -lint ui/src-tauri/Info.plist ui/src-tauri/Entitlements.plist
-          ./scripts/macos/package_and_sign.sh --dry-run --skip-build --app /tmp/Sentinel-IA.app --out-dir /tmp/sentinel-dist
+          bash -n scripts/macos/package_and_sign.sh scripts/macos/notarize_setup.sh scripts/vps/configure_paypal_and_mail.sh
       - name: Check Markdown links
         run: |
           node -e '
@@ -143,12 +126,15 @@ jobs:
             const path = require("path");
             const docs = [
               "README.md",
+              "COMMERCIAL_LICENSE.md",
               "SECURITY.md",
               "CONTRIBUTING.md",
               "docs/architecture.md",
               "docs/protocol.md",
               "docs/RULES_OF_ENGAGEMENT.md",
               "docs/MACOS_PACKAGING.md",
+              "docs/MCP_AND_DEBT_RADAR.md",
+              "docs/PAYPAL_SETUP.md",
               "editors/vscode/README.md",
               "editors/zed/README.md",
               "ui/README.md"
@@ -160,7 +146,7 @@ jobs:
               let m;
               while ((m = re.exec(text)) !== null) {
                 const target = m[1].split("#")[0];
-                if (!target || target.startsWith("http")) continue;
+                if (!target || target.startsWith("http") || target.startsWith("mailto:")) continue;
                 const resolved = path.resolve(path.dirname(doc), target);
                 if (!fs.existsSync(resolved)) {
                   console.error("BROKEN:", doc, "->", target);
@@ -171,3 +157,46 @@ jobs:
             if (broken > 0) process.exit(1);
             console.log("All Markdown links OK");
           '
+
+  macos-suite:
+    name: macOS Suite (Policy, Go, Packaging & Tauri UI)
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.24'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            security/rust-sandbox/target
+            ui/src-tauri/target
+          key: cargo-macos-suite-${{ hashFiles('security/rust-sandbox/Cargo.lock', 'ui/src-tauri/Cargo.lock') }}
+      - name: Lint plists & dry-run macOS packaging
+        run: |
+          plutil -lint ui/src-tauri/Info.plist ui/src-tauri/Entitlements.plist
+          ./scripts/macos/package_and_sign.sh --dry-run --skip-build --app /tmp/Sentinel-IA.app --out-dir /tmp/sentinel-dist
+      - name: Rust policy engine tests & release build
+        run: |
+          cargo test --manifest-path security/rust-sandbox/Cargo.toml
+          cargo build --release --manifest-path security/rust-sandbox/Cargo.toml
+      - name: Go core tests & smoke test
+        run: |
+          go test -race ./...
+          mkdir -p bin
+          go build -o bin/sentinel ./cmd/sentinel
+          ./bin/sentinel doctor --json
+          ./bin/sentinel demo
+      - name: Validate & build Svelte UI
+        working-directory: ui
+        run: |
+          node -e 'for (const p of ["package.json","src-tauri/tauri.conf.json","src-tauri/capabilities/default.json"]) JSON.parse(require("fs").readFileSync(p,"utf8"));'
+          npm ci && npm run build
+      - name: Test Tauri Rust bridge (tokenizer)
+        run: cargo test --manifest-path ui/src-tauri/Cargo.toml --lib
