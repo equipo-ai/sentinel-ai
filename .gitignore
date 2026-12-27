@@ -1,0 +1,22 @@
+# Build & runtime artifacts
+bin/
+.sentinel/
+security/rust-sandbox/target/
+ui/node_modules/
+ui/dist/
+ui/src-tauri/target/
+ui/src-tauri/gen/
+
+# Secrets & local data (never commit)
+*.key
+*.pem
+.env
+.env.*
+*.jsonl
+*.db
+*.db-shm
+*.db-wal
+*.log
+
+# OS noise
+.DS_Store

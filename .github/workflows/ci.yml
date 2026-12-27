@@ -1,0 +1,173 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  rust-policy:
+    name: Rust Policy Engine (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+      - name: Check formatting
+        run: cargo fmt --manifest-path security/rust-sandbox/Cargo.toml --check
+      - name: Clippy (-D warnings)
+        run: cargo clippy --manifest-path security/rust-sandbox/Cargo.toml --all-targets -- -D warnings
+      - name: Unit tests
+        run: cargo test --manifest-path security/rust-sandbox/Cargo.toml
+      - name: Release build
+        run: cargo build --release --manifest-path security/rust-sandbox/Cargo.toml
+
+  go-core:
+    name: Go Core & Conclave IPC (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, ubuntu-latest]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.24'
+      - name: Install SQLite dev headers (Linux)
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y libsqlite3-dev
+      - name: Build Rust policy engine
+        run: cargo build --release --manifest-path security/rust-sandbox/Cargo.toml
+      - name: go vet
+        run: go vet ./...
+      - name: go test -race
+        run: go test -race -v ./...
+      - name: Build Go CLI
+        run: go build -o bin/sentinel ./cmd/sentinel
+      - name: Smoke test doctor & demo
+        run: |
+          ./bin/sentinel doctor --json
+          ./bin/sentinel demo
+
+  editor-integrations:
+    name: VS Code & Zed Integrations
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.24'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install SQLite dev headers
+        run: sudo apt-get update && sudo apt-get install -y libsqlite3-dev
+      - name: Build Sentinel-IA binaries
+        run: make build
+      - name: Syntax check & validate editor manifests
+        run: |
+          node -c editors/vscode/extension.js
+          node -c editors/vscode/lib/sentinel_cli.js
+          node -e 'for (const p of ["editors/vscode/package.json","editors/zed/tasks.json"]) JSON.parse(require("fs").readFileSync(p,"utf8"));'
+      - name: Run VS Code CLI integration tests
+        run: node --test editors/vscode/test/sentinel_cli.test.js
+
+  ui-svelte-tauri:
+    name: Tauri v2 + Svelte UI
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Validate UI configs
+        run: |
+          node -e 'for (const p of ["ui/package.json","ui/src-tauri/tauri.conf.json","ui/src-tauri/capabilities/default.json"]) JSON.parse(require("fs").readFileSync(p,"utf8"));'
+          plutil -lint ui/src-tauri/Info.plist ui/src-tauri/Entitlements.plist
+      - name: Build Svelte frontend
+        working-directory: ui
+        run: npm install && npm run build
+      - name: Test Tauri Rust bridge (tokenizer)
+        run: cargo test --manifest-path ui/src-tauri/Cargo.toml --lib
+
+  ebpf-linux-compile:
+    name: Linux eBPF CO-RE Probe Compile
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install BPF toolchain
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang llvm libbpf-dev linux-tools-common linux-tools-generic
+      - name: Generate vmlinux.h and compile CO-RE probe
+        run: |
+          ARCH=$(uname -m | sed 's/x86_64/x86/;s/aarch64/arm64/')
+          sudo bpftool btf dump file /sys/kernel/btf/vmlinux format c > security/rust-sandbox/ebpf/vmlinux.h
+          clang -O2 -g -target bpf -D__TARGET_ARCH_${ARCH} \
+            -Isecurity/rust-sandbox/ebpf \
+            -c security/rust-sandbox/ebpf/sentinel_lsm.bpf.c \
+            -o security/rust-sandbox/ebpf/sentinel_lsm.bpf.o
+          ls -lh security/rust-sandbox/ebpf/sentinel_lsm.bpf.o
+
+  docs-and-scripts:
+    name: Docs, Shell Scripts & Plists
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Lint packaging scripts & plists
+        run: |
+          bash -n scripts/macos/package_and_sign.sh scripts/macos/notarize_setup.sh
+          plutil -lint ui/src-tauri/Info.plist ui/src-tauri/Entitlements.plist
+          ./scripts/macos/package_and_sign.sh --dry-run --skip-build --app /tmp/Sentinel-IA.app --out-dir /tmp/sentinel-dist
+      - name: Check Markdown links
+        run: |
+          node -e '
+            const fs = require("fs");
+            const path = require("path");
+            const docs = [
+              "README.md",
+              "SECURITY.md",
+              "CONTRIBUTING.md",
+              "docs/architecture.md",
+              "docs/protocol.md",
+              "docs/RULES_OF_ENGAGEMENT.md",
+              "docs/MACOS_PACKAGING.md",
+              "editors/vscode/README.md",
+              "editors/zed/README.md",
+              "ui/README.md"
+            ];
+            let broken = 0;
+            for (const doc of docs) {
+              const text = fs.readFileSync(doc, "utf8");
+              const re = /\[[^\]]+\]\(([^)]+)\)/g;
+              let m;
+              while ((m = re.exec(text)) !== null) {
+                const target = m[1].split("#")[0];
+                if (!target || target.startsWith("http")) continue;
+                const resolved = path.resolve(path.dirname(doc), target);
+                if (!fs.existsSync(resolved)) {
+                  console.error("BROKEN:", doc, "->", target);
+                  broken++;
+                }
+              }
+            }
+            if (broken > 0) process.exit(1);
+            console.log("All Markdown links OK");
+          '

@@ -1,0 +1,13 @@
+[package]
+name = "sentinel-policy"
+version = "0.1.0"
+edition = "2021"
+description = "Sentinel-IA Unified Hybrid Policy Engine (macOS Seatbelt + Linux/Kali eBPF)"
+
+[[bin]]
+name = "sentinel-policy"
+path = "src/main.rs"
+
+[lib]
+name = "sentinel_policy"
+path = "src/lib.rs"

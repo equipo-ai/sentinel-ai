@@ -1,0 +1,425 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; script-src 'self'; img-src 'self' data:; connect-src 'self' https:; form-action 'self' https: mailto:;" />
+    <title>Sentinel-IA — La única IA de programación y Pentesting que no sale de tu máquina</title>
+    <meta name="description" content="Offensive Security AI Workbench con Policy Engine en Rust (Fail-Closed), macOS Seatbelt, Docker Kali aislado, Ollama local y memoria vectorial SQLite. Licenciamiento Dual AGPL-3.0 + Enterprise." />
+    <meta property="og:title" content="Sentinel-IA — Offensive Security AI Workbench" />
+    <meta property="og:description" content="Seguridad por defecto, ejecución local y cero telemetría. Policy Engine en Rust + Seatbelt / Docker Kali + Ollama + SQLite Vector Memory." />
+    <meta property="og:type" content="website" />
+    <meta name="theme-color" content="#090d14" />
+    <link rel="stylesheet" href="styles.css" />
+    <!-- Analítica privada opcional (desactivada por defecto — cero llamadas externas):
+    <script defer data-domain="sentinel.tuempresa.com" src="https://plausible.tuempresa.com/js/script.js"></script>
+    -->
+  </head>
+  <body>
+    <header class="navbar">
+      <div class="container nav-inner">
+        <a class="brand" href="#top" aria-label="Sentinel-IA inicio">
+          <span class="logo" aria-hidden="true">S</span>
+          <span class="brand-text">
+            <strong>Sentinel-IA</strong>
+            <small>Secure by Default</small>
+          </span>
+        </a>
+        <nav class="nav-links" aria-label="Navegación principal">
+          <a href="#arquitectura">Arquitectura</a>
+          <a href="#comparativa">Comparativa</a>
+          <a href="#ediciones">Ediciones</a>
+          <a href="#demo">Demo Enterprise</a>
+        </nav>
+        <div class="nav-actions">
+          <a class="btn" href="/docs/README.md">Docs / AGPL-3.0</a>
+          <a class="btn btn-primary" href="#demo">Solicitar Demo</a>
+        </div>
+      </div>
+    </header>
+
+    <main id="top">
+      <!-- HERO -->
+      <section class="hero">
+        <div class="container hero-grid">
+          <div class="hero-copy">
+            <div class="eyebrow">
+              <span class="pulse-dot" aria-hidden="true"></span>
+              Rust Policy Engine · Seatbelt · Docker Kali · Ollama Local
+            </div>
+            <h1>La única IA de programación y Pentesting que <span class="accent">no sale de tu máquina</span>.</h1>
+            <p class="lead">
+              Sentinel-IA separa el <strong>razonamiento de la IA</strong> de la <strong>autoridad de ejecución</strong>. Cada comando pasa por <em>The Conclave</em> y un Policy Engine compilado en Rust en modo <strong>fail-closed</strong> antes de tocar tu sistema o un contenedor Kali aislado.
+            </p>
+            <div class="hero-ctas">
+              <a class="btn btn-primary btn-lg" href="#demo">Solicitar Demo Enterprise</a>
+              <a class="btn btn-lg" href="/docs/README.md">Community Edition (AGPL-3.0)</a>
+            </div>
+            <div class="install-box">
+              <code id="install-cmd">make build &amp;&amp; ./bin/sentinel demo</code>
+              <button class="copy-btn" type="button" data-copy-target="install-cmd">Copiar</button>
+            </div>
+            <p class="hero-meta">
+              0 dependencias externas en Go/Rust · 0 telemetría · Licenciamiento Dual (AGPL-3.0 / Enterprise)
+            </p>
+          </div>
+
+          <div class="simulator-card" aria-label="Simulador interactivo de The Conclave">
+            <div class="sim-header">
+              <span class="sim-title">The Conclave · Simulador de Políticas</span>
+              <span class="sim-status">ROE: 203.0.113.0/24</span>
+            </div>
+            <div class="sim-presets" role="group" aria-label="Comandos de prueba">
+              <button class="preset-btn active" type="button" data-preset="ls">ls -la</button>
+              <button class="preset-btn" type="button" data-preset="nmap">nmap -sV 203.0.113.10</button>
+              <button class="preset-btn" type="button" data-preset="rm">rm -rf /</button>
+              <button class="preset-btn" type="button" data-preset="ssh">cat ~/.ssh/id_rsa</button>
+            </div>
+            <div class="sim-output">
+              <div class="sim-cmd-line">
+                <span class="prompt">sentinel $</span>
+                <code id="sim-command">ls -la</code>
+              </div>
+              <div class="sim-badges">
+                <span id="sim-verdict" class="badge badge-allow">ALLOW</span>
+                <span id="sim-runtime" class="badge badge-seatbelt">macos-seatbelt</span>
+                <code id="sim-rule" class="rule-id">RULE_ALLOWED</code>
+                <span id="sim-risk" class="risk-label">risk: low</span>
+              </div>
+              <p id="sim-reason" class="sim-reason">
+                Autorizado dentro del User Garden bajo perfil Apple Seatbelt (deny default).
+              </p>
+              <pre id="sim-artifact" class="artifact-box"></pre>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ARCHITECTURE -->
+      <section id="arquitectura" class="section">
+        <div class="container">
+          <div class="section-head">
+            <span class="kicker">Ingeniería Real</span>
+            <h2>Arquitectura Híbrida <span class="accent">Secure by Default</span></h2>
+            <p>Sin wrappers frágiles ni blocklists en Node.js. Aislamiento real a nivel de sistema operativo con código pequeño y auditable.</p>
+          </div>
+
+          <div class="diagram-card">
+            <svg viewBox="0 0 980 300" width="100%" role="img" aria-label="Diagrama de arquitectura de Sentinel-IA" class="arch-svg">
+              <defs>
+                <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#22d3ee" />
+                </marker>
+              </defs>
+
+              <!-- UI / Editors -->
+              <rect x="20" y="95" width="180" height="110" rx="12" fill="#111827" stroke="#334155" stroke-width="1.5" />
+              <text x="110" y="128" text-anchor="middle" fill="#22d3ee" font-size="13" font-weight="700" font-family="ui-monospace, monospace">SUPERFICIE UI</text>
+              <text x="110" y="152" text-anchor="middle" fill="#e2e8f0" font-size="12">Tauri v2 + Svelte</text>
+              <text x="110" y="172" text-anchor="middle" fill="#94a3b8" font-size="11">VS Code · Zed · CLI</text>
+              <text x="110" y="191" text-anchor="middle" fill="#10b981" font-size="10" font-family="ui-monospace, monospace">Sin sh -c (argv seguro)</text>
+
+              <!-- Go Core -->
+              <rect x="250" y="70" width="205" height="160" rx="12" fill="#111827" stroke="#22d3ee" stroke-width="1.8" />
+              <text x="352" y="102" text-anchor="middle" fill="#22d3ee" font-size="13" font-weight="700" font-family="ui-monospace, monospace">NÚCLEO GO</text>
+              <text x="352" y="128" text-anchor="middle" fill="#e2e8f0" font-size="12">The Conclave + Auto-Router</text>
+              <text x="352" y="150" text-anchor="middle" fill="#94a3b8" font-size="11">MessageBus · AgentManager</text>
+              <text x="352" y="172" text-anchor="middle" fill="#94a3b8" font-size="11">Ed25519 Offline Licensing</text>
+              <text x="352" y="194" text-anchor="middle" fill="#94a3b8" font-size="11">Audit Log (.jsonl)</text>
+              <text x="352" y="216" text-anchor="middle" fill="#10b981" font-size="10" font-family="ui-monospace, monospace">0 dependencias externas</text>
+
+              <!-- Rust Policy Engine -->
+              <rect x="505" y="70" width="200" height="110" rx="12" fill="#111827" stroke="#f43f5e" stroke-width="1.8" />
+              <text x="605" y="102" text-anchor="middle" fill="#f43f5e" font-size="13" font-weight="700" font-family="ui-monospace, monospace">RUST POLICY ENGINE</text>
+              <text x="605" y="126" text-anchor="middle" fill="#e2e8f0" font-size="12">sentinel-policy</text>
+              <text x="605" y="146" text-anchor="middle" fill="#94a3b8" font-size="11">ROE · Anti-Self-Scan · Paths</text>
+              <text x="605" y="166" text-anchor="middle" fill="#f43f5e" font-size="10" font-family="ui-monospace, monospace">FAIL-CLOSED</text>
+
+              <!-- Ollama + SQLite Memory -->
+              <rect x="505" y="200" width="200" height="78" rx="10" fill="#111827" stroke="#334155" stroke-width="1.5" />
+              <text x="605" y="226" text-anchor="middle" fill="#38bdf8" font-size="12" font-weight="700" font-family="ui-monospace, monospace">IA &amp; MEMORIA LOCAL</text>
+              <text x="605" y="246" text-anchor="middle" fill="#e2e8f0" font-size="11">Ollama REST (JSON estricto)</text>
+              <text x="605" y="264" text-anchor="middle" fill="#94a3b8" font-size="10">SQLite Vector DB (CGo libsqlite3)</text>
+
+              <!-- Runtimes -->
+              <rect x="755" y="40" width="205" height="96" rx="12" fill="#111827" stroke="#38bdf8" stroke-width="1.6" />
+              <text x="857" y="70" text-anchor="middle" fill="#38bdf8" font-size="12" font-weight="700" font-family="ui-monospace, monospace">macOS SEATBELT</text>
+              <text x="857" y="92" text-anchor="middle" fill="#e2e8f0" font-size="11">sandbox-exec (deny default)</text>
+              <text x="857" y="112" text-anchor="middle" fill="#94a3b8" font-size="10">User Garden · Creds denegadas</text>
+
+              <rect x="755" y="162" width="205" height="106" rx="12" fill="#111827" stroke="#a855f7" stroke-width="1.6" />
+              <text x="857" y="192" text-anchor="middle" fill="#a855f7" font-size="12" font-weight="700" font-family="ui-monospace, monospace">DOCKER KALI + eBPF</text>
+              <text x="857" y="214" text-anchor="middle" fill="#e2e8f0" font-size="11">sentinel-net (ICC off)</text>
+              <text x="857" y="234" text-anchor="middle" fill="#94a3b8" font-size="10">CapDrop ALL · /workspace only</text>
+              <text x="857" y="252" text-anchor="middle" fill="#a855f7" font-size="10" font-family="ui-monospace, monospace">sentinel_lsm.bpf.c CO-RE</text>
+
+              <!-- Arrows -->
+              <line x1="200" y1="150" x2="246" y2="150" stroke="#22d3ee" stroke-width="2" marker-end="url(#arrow)" />
+              <line x1="455" y1="125" x2="501" y2="125" stroke="#22d3ee" stroke-width="2" marker-end="url(#arrow)" />
+              <line x1="455" y1="210" x2="501" y2="232" stroke="#22d3ee" stroke-width="2" marker-end="url(#arrow)" />
+              <line x1="705" y1="108" x2="751" y2="88" stroke="#22d3ee" stroke-width="2" marker-end="url(#arrow)" />
+              <line x1="705" y1="145" x2="751" y2="205" stroke="#22d3ee" stroke-width="2" marker-end="url(#arrow)" />
+            </svg>
+          </div>
+
+          <div class="feature-grid">
+            <article class="card">
+              <h3>Fail-Closed por diseño</h3>
+              <p>Si el motor Rust rechaza una acción o el kernel impide aplicar Seatbelt, Sentinel-IA aborta. Nunca hace fallback sin sandbox.</p>
+            </article>
+            <article class="card">
+              <h3>Defensa en profundidad IA</h3>
+              <p>Las propuestas de Ollama se tratan como no confiables: si el modelo alucina un <code>cwd</code> sensible como <code>/bin</code>, The Conclave lo bloquea.</p>
+            </article>
+            <article class="card">
+              <h3>Aislamiento pre-Docker</h3>
+              <p>Las acciones denegadas producen cero creaciones de contenedor. Cliente Docker Engine API nativo en Go stdlib con red <code>sentinel-net</code>.</p>
+            </article>
+            <article class="card">
+              <h3>Memoria sin nube</h3>
+              <p>Historial semántico en SQLite local (<code>CGo -lsqlite3</code>) con búsqueda coseno offline para recordar escaneos y hallazgos al instante.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- COMPARISON -->
+      <section id="comparativa" class="section section-alt">
+        <div class="container">
+          <div class="section-head">
+            <span class="kicker">Por qué Sentinel-IA</span>
+            <h2>Sentinel-IA vs. Asistentes en la Nube</h2>
+            <p>Diseñado para equipos donde enviar código fuente, hallazgos o topología de red a terceros no es una opción.</p>
+          </div>
+
+          <div class="table-wrap">
+            <table class="compare-table">
+              <thead>
+                <tr>
+                  <th>Capacidad</th>
+                  <th class="col-sentinel">Sentinel-IA</th>
+                  <th>Copilot / Claude Code</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Privacidad de código y hallazgos</td>
+                  <td class="col-sentinel yes">100% local (Ollama + SQLite)</td>
+                  <td class="no">Enviado a servidores en la nube</td>
+                </tr>
+                <tr>
+                  <td>Policy Engine pre-ejecución</td>
+                  <td class="col-sentinel yes">Rust fail-closed (The Conclave)</td>
+                  <td class="partial">Permisos / prompts en cliente</td>
+                </tr>
+                <tr>
+                  <td>Aislamiento a nivel SO / kernel</td>
+                  <td class="col-sentinel yes">macOS Seatbelt + Docker Kali / eBPF</td>
+                  <td class="no">Ejecución directa en host por defecto</td>
+                </tr>
+                <tr>
+                  <td>Control ROE y Anti-Self-Scan</td>
+                  <td class="col-sentinel yes">CIDR estricto + bloqueo de IPs locales</td>
+                  <td class="no">No incluido</td>
+                </tr>
+                <tr>
+                  <td>Auditoría inmutable y memoria vectorial</td>
+                  <td class="col-sentinel yes">.jsonl + SQLite local offline</td>
+                  <td class="partial">Historial en la nube del proveedor</td>
+                </tr>
+                <tr>
+                  <td>Licenciamiento offline y White Label</td>
+                  <td class="col-sentinel yes">AGPL-3.0 + Ed25519 Enterprise</td>
+                  <td class="no">Suscripción cloud propietaria</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- PRICING / EDITIONS -->
+      <section id="ediciones" class="section">
+        <div class="container">
+          <div class="section-head">
+            <span class="kicker">Licenciamiento Dual</span>
+            <h2>Elige tu edición</h2>
+            <p>Open source auditable para la comunidad. Licencias comerciales offline y soporte dedicado para organizaciones.</p>
+          </div>
+
+          <div class="pricing-grid pricing-grid-4">
+            <article class="tier-card">
+              <div class="tier-head">
+                <span class="badge badge-seatbelt">AGPL-3.0-only</span>
+                <h3>Community Edition</h3>
+                <div class="price">0 €</div>
+                <div class="price-sub">Open source para siempre</div>
+              </div>
+              <ul class="tier-list">
+                <li>Núcleo Go + Rust Policy Engine (<code>sentinel-policy</code>)</li>
+                <li>Aislamiento macOS Seatbelt y Docker Kali (<code>sentinel-net</code>)</li>
+                <li>Ollama local + memoria vectorial SQLite</li>
+                <li>UI nativa Tauri v2 + extensión VS Code y tareas Zed</li>
+                <li>Planes de Conclave <code>community</code></li>
+              </ul>
+              <a class="btn btn-block" href="/docs/README.md">Empezar con GitHub</a>
+            </article>
+
+            <article class="tier-card">
+              <div class="tier-head">
+                <span class="badge badge-allow">Individual · 1 Seat</span>
+                <h3>Enterprise Solo</h3>
+                <div class="price">149 €/año</div>
+                <div class="price-sub">~12,40 €/mes · Licencia offline Ed25519</div>
+              </div>
+              <ul class="tier-list">
+                <li>Uso comercial/interno sin obligaciones AGPL-3.0</li>
+                <li>1 asiento (12 meses) con firma offline <strong>Ed25519</strong></li>
+                <li>Planes de Conclave <code>enterprise</code> (ej. SOC 2)</li>
+                <li>Cero telemetría y cero phone-home</li>
+                <li>Entrega automática tras cobro <code>COMPLETED</code></li>
+              </ul>
+              <button class="btn btn-primary btn-block" type="button" data-checkout-sku="enterprise-solo">Comprar con PayPal — 149 €</button>
+            </article>
+
+            <article class="tier-card tier-featured">
+              <div class="tier-head">
+                <span class="badge badge-allow">Recomendado Equipos</span>
+                <h3>Enterprise Team</h3>
+                <div class="price">490 €/año</div>
+                <div class="price-sub">98 €/seat · Ahorra 34% + Soporte SLA</div>
+              </div>
+              <ul class="tier-list">
+                <li>Hasta 5 asientos (12 meses) sin AGPL-3.0</li>
+                <li>Licencia offline firmada con <strong>Ed25519</strong></li>
+                <li>Planes de Conclave <code>enterprise</code> (ej. SOC 2)</li>
+                <li>Soporte prioritario con SLA</li>
+                <li>Preparado para <strong>Sentinel Hub</strong></li>
+              </ul>
+              <button class="btn btn-primary btn-block" type="button" data-checkout-sku="enterprise-team">Comprar con PayPal — 490 €</button>
+            </article>
+
+            <article class="tier-card">
+              <div class="tier-head">
+                <span class="badge badge-kali">Consultoras · &gt;5 Seats</span>
+                <h3>White Label</h3>
+                <div class="price">Desde 1.990 €/año</div>
+                <div class="price-sub">A medida · NDA y factura corporativa</div>
+              </div>
+              <ul class="tier-list">
+                <li>Todo lo incluido en Enterprise Team</li>
+                <li>Rebranding completo (<code>.app</code> firmado y notarizado)</li>
+                <li>Catálogo privado de Planes de Conclave</li>
+                <li>Integración con SIEMs, Jira y flujos internos</li>
+                <li>Certificación y onboarding del equipo auditor</li>
+              </ul>
+              <a class="btn btn-block" href="#demo">Solicitar Presupuesto</a>
+            </article>
+          </div>
+          <p class="pricing-note">
+            Precios finales en EUR (€). Pago procesado 100% en PayPal sin cookies de seguimiento. La licencia offline Ed25519 se entrega únicamente tras verificar el cobro liquidado (<code>COMPLETED</code>). Al comprar aceptas nuestros <a href="/terminos.html">Términos</a>, <a href="/privacidad.html">Privacidad</a> y <a href="/reembolsos.html">Reembolsos</a>.
+          </p>
+        </div>
+      </section>
+
+      <!-- ENTERPRISE LEAD CAPTURE -->
+      <section id="demo" class="section section-alt">
+        <div class="container demo-grid">
+          <div>
+            <span class="kicker">Contacto Directo</span>
+            <h2>Lleva Sentinel-IA a tu equipo de seguridad</h2>
+            <p class="lead">
+              Cuéntanos tu entorno (macOS, Linux, Docker, air-gapped) y te preparamos una demo técnica privada sin comprometer tus datos.
+            </p>
+            <ul class="trust-list">
+              <li>Sin cookies de seguimiento ni Google Analytics.</li>
+              <li>Licencias verificadas 100% offline con Ed25519.</li>
+              <li>Acuerdo NDA y plantilla de Rules of Engagement disponibles.</li>
+            </ul>
+          </div>
+
+          <form id="lead-form" class="lead-form" data-endpoint="/api/lead" novalidate>
+            <input type="text" name="website" class="hp-field" tabindex="-1" autocomplete="off" aria-hidden="true" />
+            <label>
+              Nombre completo
+              <input type="text" name="name" required placeholder="Alex García" />
+            </label>
+            <label>
+              Email corporativo
+              <input type="email" name="email" required placeholder="cto@tuempresa.com" />
+            </label>
+            <label>
+              Empresa / Rol
+              <input type="text" name="company" placeholder="Acme Sec · CISO / Lead Pentester" />
+            </label>
+            <label>
+              Plan de interés
+              <select name="plan">
+                <option value="Enterprise License">Enterprise License (Sin AGPL-3.0)</option>
+                <option value="Sentinel Hub">Sentinel Hub (Gestión centralizada)</option>
+                <option value="White Label">White Label para Consultora</option>
+                <option value="Soporte / Certificación">Soporte SLA / Certificación</option>
+              </select>
+            </label>
+            <label>
+              Detalles (opcional)
+              <textarea name="message" rows="3" placeholder="Tamaño del equipo, requisitos air-gapped, integraciones SIEM..."></textarea>
+            </label>
+            <button type="submit" class="btn btn-primary btn-lg btn-block">Solicitar Demo Enterprise</button>
+            <div id="form-feedback" class="form-feedback" role="status" aria-live="polite"></div>
+          </form>
+        </div>
+      </section>
+    </main>
+
+    <dialog id="checkout-modal" class="checkout-dialog" aria-labelledby="checkout-title">
+      <form id="checkout-form" class="checkout-form" novalidate>
+        <div class="checkout-head">
+          <div>
+            <span class="kicker">Pago seguro vía PayPal</span>
+            <h3 id="checkout-title">Enterprise License</h3>
+          </div>
+          <button type="button" id="checkout-close" class="copy-btn" aria-label="Cerrar">Cerrar</button>
+        </div>
+        <p id="checkout-summary" class="checkout-summary"></p>
+        <input type="hidden" name="sku" id="checkout-sku" value="" />
+        <label>
+          Nombre completo
+          <input type="text" name="customer_name" required placeholder="Alex García" />
+        </label>
+        <label>
+          Email para recibir la licencia Ed25519
+          <input type="email" name="customer_email" required placeholder="tu@empresa.com" />
+        </label>
+        <label>
+          Empresa / Rol (opcional)
+          <input type="text" name="company" placeholder="Acme Sec · AppSec" />
+        </label>
+        <label class="checkbox-label">
+          <input type="checkbox" name="accepted_terms" required />
+          <span>Acepto los <a href="/terminos.html">Términos de Servicio</a> y la <a href="/reembolsos.html">Política de Reembolsos</a>. Entiendo que la licencia se envía solo tras confirmarse el cobro liquidado (<code>COMPLETED</code>).</span>
+        </label>
+        <button type="submit" id="checkout-submit" class="btn btn-primary btn-lg btn-block">Continuar a PayPal</button>
+        <div id="checkout-feedback" class="form-feedback" role="status" aria-live="polite"></div>
+      </form>
+    </dialog>
+
+    <footer class="footer">
+      <div class="container footer-inner">
+        <div>
+          <strong>Sentinel-IA</strong> · Dual Licensed (<a href="/docs/LICENSE">AGPL-3.0</a> / <a href="/docs/COMMERCIAL_LICENSE.md">Commercial</a>) · <a href="mailto:contacto@nexusaiholding.com">contacto@nexusaiholding.com</a>
+        </div>
+        <div class="footer-links">
+          <a href="/docs/architecture.md">Arquitectura</a>
+          <a href="/docs/RULES_OF_ENGAGEMENT.md">ROE</a>
+          <a href="/docs/SECURITY.md">Security</a>
+          <a href="/terminos.html">Términos</a>
+          <a href="/privacidad.html">Privacidad</a>
+          <a href="/reembolsos.html">Reembolsos</a>
+        </div>
+      </div>
+    </footer>
+
+    <script src="app.js"></script>
+  </body>
+</html>

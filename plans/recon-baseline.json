@@ -1,0 +1,40 @@
+{
+  "id": "recon-baseline",
+  "name": "Baseline Authorized Recon",
+  "version": "1.0.0",
+  "tier": "community",
+  "description": "Safe baseline reconnaissance plan within an authorized ROE scope: workspace check, service discovery via Kali/eBPF, and DNS lookup.",
+  "author": "Sentinel-IA Core",
+  "default_target_os": "auto",
+  "steps": [
+    {
+      "id": "workspace-check",
+      "title": "Verify User Garden workspace contents",
+      "role": "core_engineer",
+      "intent": {
+        "command": "ls",
+        "args": ["-la"]
+      }
+    },
+    {
+      "id": "service-discovery",
+      "title": "Service version discovery on authorized ROE host",
+      "role": "integration_lead",
+      "intent": {
+        "command": "nmap",
+        "args": ["-sV", "203.0.113.10"],
+        "targets": ["203.0.113.10"]
+      }
+    },
+    {
+      "id": "dns-check",
+      "title": "Check reverse DNS record for authorized host",
+      "role": "core_engineer",
+      "intent": {
+        "command": "host",
+        "args": ["203.0.113.10"],
+        "targets": ["203.0.113.10"]
+      }
+    }
+  ]
+}

@@ -1,0 +1,54 @@
+name: Release macOS
+
+on:
+  push:
+    tags:
+      - 'v*.*.*'
+  workflow_dispatch:
+    inputs:
+      notarize:
+        description: 'Sign with Developer ID and notarize with Apple'
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  build-macos-dmg:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.24'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Build Rust policy engine & Go CLI
+        run: make build
+      - name: Build Tauri .app bundle
+        working-directory: ui
+        run: npm install && npm run tauri build -- --bundles app
+      - name: Package & sign (ad-hoc by default, Developer ID when secrets present)
+        env:
+          APPLE_SIGNING_IDENTITY: ${{ secrets.APPLE_SIGNING_IDENTITY }}
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          APPLE_APP_PASSWORD: ${{ secrets.APPLE_APP_PASSWORD }}
+        run: |
+          if [ -n "${APPLE_SIGNING_IDENTITY:-}" ] && [ "${{ inputs.notarize }}" = "true" ]; then
+            ./scripts/macos/notarize_setup.sh sentinel-ci-notary
+            ./scripts/macos/package_and_sign.sh --skip-build --notarize --notary-profile sentinel-ci-notary
+          elif [ -n "${APPLE_SIGNING_IDENTITY:-}" ]; then
+            ./scripts/macos/package_and_sign.sh --skip-build
+          else
+            ./scripts/macos/package_and_sign.sh --skip-build --ad-hoc
+          fi
+      - name: Upload DMG artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Sentinel-IA-macos-dmg
+          path: dist/macos/Sentinel-IA-macos.dmg

@@ -1,0 +1,98 @@
+{
+  "name": "sentinel-ia",
+  "displayName": "Sentinel-IA",
+  "description": "Audit commands through The Conclave + Rust Policy Engine, recall SQLite vector memories, and plan with local Ollama directly from VS Code.",
+  "version": "0.1.0",
+  "publisher": "sentinel-ai",
+  "license": "AGPL-3.0-only",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Other",
+    "Debuggers"
+  ],
+  "main": "./extension.js",
+  "scripts": {
+    "test": "node --test test/*.test.js"
+  },
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "contributes": {
+    "commands": [
+      {
+        "command": "sentinel.evalCommand",
+        "title": "Sentinel-IA: Audit Command (Conclave)"
+      },
+      {
+        "command": "sentinel.evalSelection",
+        "title": "Sentinel-IA: Audit Selected Command"
+      },
+      {
+        "command": "sentinel.askOllama",
+        "title": "Sentinel-IA: Ask Ollama & Audit Proposal"
+      },
+      {
+        "command": "sentinel.searchMemory",
+        "title": "Sentinel-IA: Search Vector Memory"
+      },
+      {
+        "command": "sentinel.addMemory",
+        "title": "Sentinel-IA: Save Note to Vector Memory"
+      },
+      {
+        "command": "sentinel.showAuditLogs",
+        "title": "Sentinel-IA: Show Audit Logs Panel"
+      },
+      {
+        "command": "sentinel.doctor",
+        "title": "Sentinel-IA: Run System Doctor"
+      }
+    ],
+    "menus": {
+      "editor/context": [
+        {
+          "command": "sentinel.evalSelection",
+          "when": "editorHasSelection",
+          "group": "navigation"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "Sentinel-IA",
+      "properties": {
+        "sentinel.rootPath": {
+          "type": "string",
+          "default": "",
+          "description": "Optional explicit path to the Sentinel-IA repository containing bin/sentinel."
+        },
+        "sentinel.allowedTargets": {
+          "type": "string",
+          "default": "203.0.113.0/24",
+          "description": "Comma-separated ROE allowed targets (IPs, CIDRs, or hostnames)."
+        },
+        "sentinel.gardenPath": {
+          "type": "string",
+          "default": "",
+          "description": "Authorized User Garden directory (defaults to active workspace or ~/Projects)."
+        },
+        "sentinel.targetOS": {
+          "type": "string",
+          "enum": [
+            "auto",
+            "macos",
+            "linux"
+          ],
+          "default": "auto",
+          "description": "Routing policy mode: auto (Seatbelt/Kali), macos (Seatbelt), or linux (Kali/eBPF)."
+        },
+        "sentinel.ollamaModel": {
+          "type": "string",
+          "default": "llama3.2",
+          "description": "Local Ollama model used for Sentinel-IA Ask proposals."
+        }
+      }
+    }
+  }
+}

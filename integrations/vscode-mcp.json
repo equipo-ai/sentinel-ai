@@ -1,0 +1,9 @@
+{
+  "servers": {
+    "sentinel-ia": {
+      "type": "stdio",
+      "command": "${workspaceFolder}/bin/sentinel",
+      "args": ["mcp", "--garden", "${workspaceFolder}"]
+    }
+  }
+}

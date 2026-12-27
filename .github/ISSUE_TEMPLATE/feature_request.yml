@@ -1,0 +1,23 @@
+name: Feature Request
+description: Propose a new capability, Conclave Plan, MCP tool, or integration.
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or use case
+      description: What problem does this solve for local-first security workflows?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed design
+      description: Keep in mind zero-telemetry, fail-closed, and zero external core dependency goals.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered

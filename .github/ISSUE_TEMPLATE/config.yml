@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security Vulnerability Disclosure
+    url: https://github.com/equipo-ai/sentinel-ai/blob/main/SECURITY.md
+    about: Please disclose security vulnerabilities privately via SECURITY.md.
+  - name: Enterprise & White Label Licensing
+    url: https://sentinel.nexusaiholding.com/#ediciones
+    about: Offline Ed25519 licenses (149 €/yr Solo, 490 €/yr Team, custom White Label) and private demos.
+  - name: Documentation & Rules of Engagement
+    url: https://sentinel.nexusaiholding.com/docs/README.md
+    about: Public architecture docs, ethical hacking guidelines, and MCP setup.

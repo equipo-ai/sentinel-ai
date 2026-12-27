@@ -1,0 +1,37 @@
+name: Bug Report
+description: Report a reproducible bug in Sentinel-IA (do not post live vulnerabilities here).
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        For **security vulnerabilities**, please follow [SECURITY.md](../../SECURITY.md) instead of opening a public issue.
+  - type: textarea
+    id: summary
+    attributes:
+      label: What happened?
+      description: Clear summary of the issue and expected vs. actual behavior.
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Run `./bin/sentinel ...`
+        2. Observe ...
+    validations:
+      required: true
+  - type: input
+    id: env
+    attributes:
+      label: Environment
+      placeholder: macOS Apple Silicon / Ubuntu 24.04 · Go 1.24 · Rust 1.93
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Relevant logs (scrub any secrets/paths)
+      render: text

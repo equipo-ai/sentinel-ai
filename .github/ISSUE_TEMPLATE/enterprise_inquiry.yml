@@ -1,0 +1,33 @@
+name: Enterprise / White Label Inquiry
+description: Request a commercial license, air-gapped deployment, SLA, or White Label quote.
+title: "[Enterprise]: "
+labels: ["enterprise"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Prefer private contact? Submit directly at **[sentinel.nexusaiholding.com/#ediciones](https://sentinel.nexusaiholding.com/#ediciones)** or email **`contacto@nexusaiholding.com`**.
+        *Do not share sensitive infrastructure details, IPs, or credentials in public GitHub issues.*
+  - type: dropdown
+    id: edition
+    attributes:
+      label: Edition of interest
+      options:
+        - Enterprise Solo (1 seat · 149 €/year)
+        - Enterprise Team (up to 5 seats · 490 €/year)
+        - White Label (>5 seats · from 1,990 €/year)
+        - Custom Engineering / SIEM / SLA
+    validations:
+      required: true
+  - type: input
+    id: team_size
+    attributes:
+      label: Approximate team size / seats
+      placeholder: e.g. 10 engineers
+  - type: textarea
+    id: requirements
+    attributes:
+      label: High-level requirements (non-sensitive)
+      placeholder: Air-gapped support, custom Conclave Plans, notarized White Label .app, invoicing...
+    validations:
+      required: true

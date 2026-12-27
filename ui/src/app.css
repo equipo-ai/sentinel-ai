@@ -1,0 +1,118 @@
+:root {
+  --bg: #090d14;
+  --bg-elevated: #0f1520;
+  --bg-card: #111827;
+  --bg-input: #0b1019;
+  --border: #1e293b;
+  --border-strong: #334155;
+  --text: #e2e8f0;
+  --text-muted: #94a3b8;
+  --accent: #22d3ee;
+  --allow: #10b981;
+  --allow-bg: rgba(16, 185, 129, 0.14);
+  --deny: #f43f5e;
+  --deny-bg: rgba(244, 63, 94, 0.14);
+  --warn: #f59e0b;
+  --kali: #a855f7;
+  --kali-bg: rgba(168, 85, 247, 0.14);
+  --seatbelt: #38bdf8;
+  --seatbelt-bg: rgba(56, 189, 248, 0.14);
+  --mono: 'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, monospace;
+  --sans: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Inter', system-ui, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#app {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--sans);
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
+  color: var(--text);
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  font-weight: 600;
+  padding: 0.15rem 0.5rem;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.badge-allow {
+  background: var(--allow-bg);
+  color: var(--allow);
+  border-color: rgba(16, 185, 129, 0.35);
+}
+
+.badge-deny {
+  background: var(--deny-bg);
+  color: var(--deny);
+  border-color: rgba(244, 63, 94, 0.35);
+}
+
+.badge-seatbelt {
+  background: var(--seatbelt-bg);
+  color: var(--seatbelt);
+  border-color: rgba(56, 189, 248, 0.35);
+}
+
+.badge-kali {
+  background: var(--kali-bg);
+  color: var(--kali);
+  border-color: rgba(168, 85, 247, 0.35);
+}
+
+.btn {
+  background: var(--bg-card);
+  border: 1px solid var(--border-strong);
+  color: var(--text);
+  padding: 0.45rem 0.85rem;
+  border-radius: 6px;
+  font-size: 0.82rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.btn:hover:not(:disabled) {
+  border-color: var(--accent);
+  background: #172033;
+}
+
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.btn-primary {
+  background: rgba(34, 211, 238, 0.15);
+  border-color: rgba(34, 211, 238, 0.5);
+  color: var(--accent);
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: rgba(34, 211, 238, 0.25);
+}

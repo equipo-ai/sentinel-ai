@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "sentinel-ia": {
+      "command": "sentinel",
+      "args": ["mcp"],
+      "env": {
+        "DEBT_RADAR_BIN": "",
+        "DEBT_RADAR_URL": ""
+      }
+    }
+  }
+}

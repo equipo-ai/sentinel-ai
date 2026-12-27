@@ -1,0 +1,44 @@
+[
+  {
+    "label": "Sentinel-IA: Doctor",
+    "command": "./bin/sentinel",
+    "args": ["doctor"],
+    "reveal": "always"
+  },
+  {
+    "label": "Sentinel-IA: Demo (Phases 1-4)",
+    "command": "./bin/sentinel",
+    "args": ["demo"],
+    "reveal": "always"
+  },
+  {
+    "label": "Sentinel-IA: Audit Selected Text",
+    "command": "./bin/sentinel",
+    "args": ["eval", "--os", "auto", "--target", "203.0.113.0/24", "--", "$ZED_SELECTED_TEXT"],
+    "reveal": "always"
+  },
+  {
+    "label": "Sentinel-IA: Audit Logs (Last 25)",
+    "command": "./bin/sentinel",
+    "args": ["audit", "--limit", "25"],
+    "reveal": "always"
+  },
+  {
+    "label": "Sentinel-IA: Memory Search (Selected Text)",
+    "command": "./bin/sentinel",
+    "args": ["memory", "search", "--query", "$ZED_SELECTED_TEXT", "--limit", "5"],
+    "reveal": "always"
+  },
+  {
+    "label": "Sentinel-IA: Kali Up",
+    "command": "./bin/sentinel",
+    "args": ["kali", "up", "--project", "$ZED_WORKTREE_ROOT"],
+    "reveal": "always"
+  },
+  {
+    "label": "Sentinel-IA: Kali Down",
+    "command": "./bin/sentinel",
+    "args": ["kali", "down"],
+    "reveal": "always"
+  }
+]

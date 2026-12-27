@@ -1,0 +1,12 @@
+mcp_servers:
+  sentinel-ia:
+    command: /usr/local/bin/sentinel
+    args:
+      - mcp
+      - --db
+      - /var/lib/sentinel/memory.db
+      - --audit-log
+      - /var/lib/sentinel/audit.jsonl
+    env:
+      DEBT_RADAR_BIN: ""
+      DEBT_RADAR_URL: ""

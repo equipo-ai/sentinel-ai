@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; script-src 'self'; img-src 'self' data:; connect-src 'self' https:; form-action 'self' https: mailto:;" />
+    <title>Estado de tu pedido — Sentinel-IA</title>
+    <meta name="theme-color" content="#090d14" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header class="navbar">
+      <div class="container nav-inner">
+        <a class="brand" href="/">
+          <span class="logo" aria-hidden="true">S</span>
+          <span class="brand-text">
+            <strong>Sentinel-IA</strong>
+            <small>Secure by Default</small>
+          </span>
+        </a>
+        <div class="nav-actions">
+          <a class="btn" href="/">Volver al inicio</a>
+        </div>
+      </div>
+    </header>
+
+    <main class="legal-main">
+      <div class="container">
+        <article class="status-card">
+          <span id="status-badge" class="badge badge-seatbelt">Verificando</span>
+          <h1 id="status-title">Comprobando tu pago en PayPal</h1>
+          <p id="status-message">
+            Estamos verificando de forma directa con PayPal que el cobro esté liquidado (<code>COMPLETED</code>) antes de emitir tu licencia offline Ed25519.
+          </p>
+          <div id="status-details" class="status-details is-hidden"></div>
+          <div class="status-actions">
+            <a class="btn btn-primary" href="/docs/COMMERCIAL_LICENSE.md">Ver guía de licencia</a>
+            <a class="btn" href="/">Volver a Sentinel-IA</a>
+          </div>
+        </article>
+      </div>
+    </main>
+
+    <footer class="footer">
+      <div class="container footer-inner">
+        <div><strong>Sentinel-IA</strong> · Soporte: <a href="mailto:contacto@nexusaiholding.com">contacto@nexusaiholding.com</a></div>
+        <div class="footer-links">
+          <a href="/terminos.html">Términos</a>
+          <a href="/privacidad.html">Privacidad</a>
+          <a href="/reembolsos.html">Reembolsos</a>
+        </div>
+      </div>
+    </footer>
+
+    <script src="gracias.js"></script>
+  </body>
+</html>

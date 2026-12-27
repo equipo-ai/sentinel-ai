@@ -1,0 +1,50 @@
+{
+  "id": "soc2-audit-enterprise",
+  "name": "SOC 2 Technical Evidence Audit",
+  "version": "1.0.0",
+  "tier": "enterprise",
+  "description": "Commercial Conclave Plan for authorized compliance assessments: inventory check, HTTP header verification, and scoped port exposure audit.",
+  "author": "Sentinel-IA Enterprise",
+  "default_target_os": "auto",
+  "steps": [
+    {
+      "id": "evidence-dir",
+      "title": "Verify evidence folder inside User Garden",
+      "role": "core_engineer",
+      "intent": {
+        "command": "ls",
+        "args": ["-la"]
+      }
+    },
+    {
+      "id": "http-headers",
+      "title": "Inspect HTTP security headers on scoped endpoint",
+      "role": "security_specialist",
+      "intent": {
+        "command": "curl",
+        "args": ["-sI", "https://203.0.113.10"],
+        "targets": ["203.0.113.10"]
+      }
+    },
+    {
+      "id": "scoped-port-audit",
+      "title": "Audit exposed services on scoped staging host",
+      "role": "integration_lead",
+      "intent": {
+        "command": "nmap",
+        "args": ["-sV", "-p", "80,443", "203.0.113.10"],
+        "targets": ["203.0.113.10"]
+      }
+    },
+    {
+      "id": "web-path-check",
+      "title": "Run directory discovery inside Kali/eBPF sandbox",
+      "role": "integration_lead",
+      "intent": {
+        "command": "gobuster",
+        "args": ["dir", "-u", "https://203.0.113.10"],
+        "targets": ["203.0.113.10"]
+      }
+    }
+  ]
+}

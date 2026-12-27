@@ -1,0 +1,20 @@
+{
+  "id": "debt-radar-audit",
+  "name": "Debt-Radar Technical Debt & Security Baseline",
+  "edition": "community",
+  "description": "Audited local repository inspection pairing Sentinel-IA policy enforcement with zero-telemetry Debt-Radar scanning.",
+  "steps": [
+    {
+      "name": "List workspace layout",
+      "command": "ls",
+      "args": ["-la"],
+      "mode": "native_sandbox"
+    },
+    {
+      "name": "Run offline Debt-Radar scan",
+      "command": "sentinel",
+      "args": ["debt-radar", "--path", ".", "--json"],
+      "mode": "native_sandbox"
+    }
+  ]
+}
