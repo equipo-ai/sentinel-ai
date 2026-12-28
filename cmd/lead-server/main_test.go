@@ -127,3 +127,55 @@ func TestLeadServerFlowHoneypotAndRateLimit(t *testing.T) {
 		t.Fatalf("expected 429 after rate limit, got %d", lastCode)
 	}
 }
+
+func TestExpressRepoScanLeadValidation(t *testing.T) {
+	var sent []resendEmailRequest
+	httpCli := &http.Client{
+		Transport: roundTripFunc(func(r *http.Request) (*http.Response, error) {
+			var msg resendEmailRequest
+			_ = json.NewDecoder(r.Body).Decode(&msg)
+			sent = append(sent, msg)
+			return &http.Response{
+				StatusCode: http.StatusOK,
+				Header:     http.Header{"Content-Type": []string{"application/json"}},
+				Body:       io.NopCloser(bytes.NewBufferString(`{"id":"email_express"}`)),
+			}, nil
+		}),
+	}
+
+	leadsPath := filepath.Join(t.TempDir(), "leads.jsonl")
+	srv := NewServer(Config{
+		ResendAPIKey: "re_test_key",
+		ResendURL:    "https://api.resend.test/emails",
+		From:         "Sentinel-IA <sentinel@nexusaiholding.com>",
+		NotifyTo:     []string{"contacto@nexusaiholding.com"},
+		ReplyTo:      "contacto@nexusaiholding.com",
+		LeadsFile:    leadsPath,
+	}, httpCli)
+	handler := srv.Handler()
+
+	// 1. Reject dangerous javascript: URL
+	badReq := httptest.NewRequest(http.MethodPost, "/api/lead", strings.NewReader(`{"repo_url":"javascript:alert(1)","email":"founder@startup.test"}`))
+	badReq.Header.Set("X-Forwarded-For", "198.51.100.40")
+	recBad := httptest.NewRecorder()
+	handler.ServeHTTP(recBad, badReq)
+	if recBad.Code != http.StatusBadRequest {
+		t.Fatalf("expected 400 for javascript: repo_url, got %d", recBad.Code)
+	}
+
+	// 2. Accept 2-field express scan (repo_url + email, no name)
+	okReq := httptest.NewRequest(http.MethodPost, "/api/lead", strings.NewReader(`{"repo_url":"https://github.com/acme/webapp","email":"founder@startup.test"}`))
+	okReq.Header.Set("X-Forwarded-For", "198.51.100.41")
+	recOK := httptest.NewRecorder()
+	handler.ServeHTTP(recOK, okReq)
+	if recOK.Code != http.StatusOK {
+		t.Fatalf("expected 200 for express scan, got %d body=%s", recOK.Code, recOK.Body.String())
+	}
+	data, err := os.ReadFile(leadsPath)
+	if err != nil || !strings.Contains(string(data), "https://github.com/acme/webapp") {
+		t.Fatalf("expected repo_url persisted, err=%v data=%s", err, string(data))
+	}
+	if len(sent) != 2 || !strings.Contains(sent[0].Text, "https://github.com/acme/webapp") || !strings.Contains(sent[1].Text, "https://github.com/acme/webapp") {
+		t.Fatalf("expected both emails to include repo_url, got %+v", sent)
+	}
+}

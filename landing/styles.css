@@ -713,6 +713,172 @@ button:focus-visible {
   display: none;
 }
 
+/* Lead Magnet Homepage */
+.hero-magnet {
+  padding: 4rem 0 3.2rem;
+}
+
+.accent-danger {
+  color: var(--deny);
+}
+
+.kicker-danger {
+  color: var(--deny);
+}
+
+.express-card {
+  background: var(--bg-card);
+  border: 1px solid rgba(34, 211, 238, 0.45);
+  border-radius: 14px;
+  padding: 1.65rem;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.5);
+}
+
+.express-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.75rem;
+}
+
+.express-meta {
+  font-family: var(--mono);
+  font-size: 0.74rem;
+  color: var(--text-muted);
+}
+
+.express-card h2 {
+  margin: 0 0 0.45rem;
+  font-size: 1.35rem;
+}
+
+.express-sub {
+  margin: 0 0 1.1rem;
+  font-size: 0.88rem;
+  color: var(--text-muted);
+}
+
+.express-form {
+  padding: 0;
+  border: none;
+  background: transparent;
+}
+
+.express-privacy {
+  margin: 0.9rem 0 0;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  text-align: center;
+}
+
+.express-privacy a {
+  color: var(--accent);
+  text-decoration: underline;
+}
+
+.stack-strip {
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  background: rgba(15, 21, 32, 0.5);
+  padding: 1.4rem 0;
+}
+
+.stack-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.9rem;
+  text-align: center;
+}
+
+.stack-label {
+  margin: 0;
+  font-size: 0.88rem;
+  color: var(--text-muted);
+  font-weight: 500;
+}
+
+.stack-badges {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.65rem;
+}
+
+.stack-chip {
+  font-family: var(--mono);
+  font-size: 0.78rem;
+  color: var(--text);
+  background: var(--bg-card);
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  padding: 0.35rem 0.95rem;
+}
+
+.impact-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.25rem;
+}
+
+.card-problem {
+  border-color: rgba(244, 63, 94, 0.35);
+}
+
+.impact-num {
+  font-family: var(--mono);
+  font-size: 1.55rem;
+  font-weight: 800;
+  color: var(--deny);
+  margin-bottom: 0.45rem;
+}
+
+.card-solution {
+  border-color: rgba(16, 185, 129, 0.3);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.65rem;
+}
+
+.card-solution h3 {
+  margin: 0;
+}
+
+.faq-list {
+  max-width: 780px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.faq-item {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 1rem 1.2rem;
+}
+
+.faq-item summary {
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 0.98rem;
+  color: var(--text);
+}
+
+.faq-item p {
+  margin: 0.7rem 0 0;
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}
+
+@media (max-width: 960px) {
+  .impact-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
 .tier-card {
   background: var(--bg-card);
   border: 1px solid var(--border);

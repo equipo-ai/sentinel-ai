@@ -82,8 +82,9 @@ func TestPayPalConfigAndCreateOrderValidation(t *testing.T) {
 		PayPalAPIBase:         "https://paypal.test",
 		PayPalClientID:        "cid_secret",
 		PayPalClientSecret:    "csec_secret",
-		PayPalPaymentLinkSolo: "https://www.paypal.com/ncp/payment/SOLO",
-		LicensePrivKeyFile:    privPath,
+		PayPalPaymentLinkSolo:     "https://www.paypal.com/ncp/payment/SOLO",
+		PayPalPaymentLinkAudit199: "https://www.paypal.com/ncp/payment/AUDIT199",
+		LicensePrivKeyFile:        privPath,
 	}, cli)
 	h := srv.Handler()
 
@@ -97,7 +98,7 @@ func TestPayPalConfigAndCreateOrderValidation(t *testing.T) {
 	if strings.Contains(cfgBody, "csec_secret") || strings.Contains(cfgBody, "cid_secret") {
 		t.Fatalf("config leaked secrets: %s", cfgBody)
 	}
-	if !strings.Contains(cfgBody, "149.00") || !strings.Contains(cfgBody, "490.00") || !strings.Contains(cfgBody, "EUR") {
+	if !strings.Contains(cfgBody, "149.00") || !strings.Contains(cfgBody, "490.00") || !strings.Contains(cfgBody, "199.00") || !strings.Contains(cfgBody, "deep-audit-199") || !strings.Contains(cfgBody, "AUDIT199") || !strings.Contains(cfgBody, "EUR") {
 		t.Fatalf("config missing catalog pricing: %s", cfgBody)
 	}
 

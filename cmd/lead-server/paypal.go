@@ -74,6 +74,18 @@ var catalogList = []ProductSKU{
 		Currency:     "EUR",
 		Amount:       "490.00",
 	},
+	{
+		SKU:          "deep-audit-199",
+		Project:      sentinelProjectID,
+		CustomID:     "sentinel-ia:deep-audit-199",
+		Name:         "Sentinel-IA Auditoría Profunda + Plan de Remediación (Pago único)",
+		Edition:      licensing.EditionEnterprise,
+		MaxSeats:     1,
+		DurationDays: defaultLicenseDurationD,
+		Features:     []string{"deep_audit", "remediation_plan", "priority_email_support"},
+		Currency:     "EUR",
+		Amount:       "199.00",
+	},
 }
 
 var catalogBySKU = func() map[string]ProductSKU {
@@ -673,6 +685,9 @@ func (s *Server) handlePayPalConfig(w http.ResponseWriter, r *http.Request) {
 	}
 	if strings.TrimSpace(s.cfg.PayPalPaymentLinkTeam) != "" {
 		links["enterprise-team"] = strings.TrimSpace(s.cfg.PayPalPaymentLinkTeam)
+	}
+	if strings.TrimSpace(s.cfg.PayPalPaymentLinkAudit199) != "" {
+		links["deep-audit-199"] = strings.TrimSpace(s.cfg.PayPalPaymentLinkAudit199)
 	}
 	writeJSON(w, http.StatusOK, map[string]any{
 		"api_enabled":   s.paypalAPIEnabled(),

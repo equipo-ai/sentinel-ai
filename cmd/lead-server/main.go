@@ -14,6 +14,7 @@ import (
 	"net"
 	"net/http"
 	"net/mail"
+	"net/url"
 	"os"
 	"path/filepath"
 	"strings"
@@ -47,9 +48,10 @@ type Config struct {
 	PayPalClientSecret    string
 	PayPalWebhookID       string
 	PayPalMerchantID      string
-	PayPalPaymentLinkSolo  string
-	PayPalPaymentLinkTeam  string
-	LicensePrivKeyFile     string
+	PayPalPaymentLinkSolo     string
+	PayPalPaymentLinkTeam     string
+	PayPalPaymentLinkAudit199 string
+	LicensePrivKeyFile        string
 	MailTriageFile         string
 	HostingerMailAPIBase   string
 	HostingerMailToken     string
@@ -67,6 +69,7 @@ type LeadRequest struct {
 	Email       string `json:"email"`
 	Company     string `json:"company"`
 	Plan        string `json:"plan"`
+	RepoURL     string `json:"repo_url,omitempty"`
 	Message     string `json:"message"`
 	Website     string `json:"website"` // Honeypot (must be empty)
 	SubmittedAt string `json:"submitted_at"`
@@ -80,6 +83,7 @@ type LeadRecord struct {
 	Email      string    `json:"email"`
 	Company    string    `json:"company"`
 	Plan       string    `json:"plan"`
+	RepoURL    string    `json:"repo_url,omitempty"`
 	Message    string    `json:"message"`
 }
 
@@ -249,11 +253,9 @@ func validateLead(req LeadRequest) (LeadRequest, error) {
 	req.Email = strings.TrimSpace(req.Email)
 	req.Company = strings.TrimSpace(req.Company)
 	req.Plan = strings.TrimSpace(req.Plan)
+	req.RepoURL = strings.TrimSpace(req.RepoURL)
 	req.Message = strings.TrimSpace(req.Message)
 
-	if req.Name == "" || len(req.Name) > 120 || hasHeaderInjection(req.Name) {
-		return req, errors.New("nombre inválido")
-	}
 	if req.Email == "" || len(req.Email) > 180 || hasHeaderInjection(req.Email) {
 		return req, errors.New("email inválido")
 	}
@@ -261,11 +263,37 @@ func validateLead(req LeadRequest) (LeadRequest, error) {
 	if err != nil || addr.Address != req.Email {
 		return req, errors.New("formato de email inválido")
 	}
+	if req.RepoURL != "" {
+		if len(req.RepoURL) > 300 || hasHeaderInjection(req.RepoURL) {
+			return req, errors.New("URL de repositorio inválida")
+		}
+		parsedURL, perr := url.Parse(req.RepoURL)
+		if perr != nil || (parsedURL.Scheme != "http" && parsedURL.Scheme != "https") || parsedURL.Hostname() == "" {
+			return req, errors.New("la URL del repositorio debe empezar por https:// o http://")
+		}
+	}
+	if req.Name == "" && req.RepoURL != "" {
+		local, _, _ := strings.Cut(req.Email, "@")
+		if local == "" {
+			local = "Solicitante"
+		}
+		if len(local) > 60 {
+			local = local[:60]
+		}
+		req.Name = local
+	}
+	if req.Name == "" || len(req.Name) > 120 || hasHeaderInjection(req.Name) {
+		return req, errors.New("nombre inválido")
+	}
 	if len(req.Company) > 160 || hasHeaderInjection(req.Company) {
 		return req, errors.New("empresa inválida")
 	}
 	if req.Plan == "" {
-		req.Plan = "Enterprise License"
+		if req.RepoURL != "" {
+			req.Plan = "Escaneo Express Gratuito"
+		} else {
+			req.Plan = "Enterprise License"
+		}
 	}
 	if len(req.Plan) > 80 || hasHeaderInjection(req.Plan) {
 		return req, errors.New("plan inválido")
@@ -374,6 +402,7 @@ func (s *Server) handleLead(w http.ResponseWriter, r *http.Request) {
 		Email:      clean.Email,
 		Company:    clean.Company,
 		Plan:       clean.Plan,
+		RepoURL:    clean.RepoURL,
 		Message:    clean.Message,
 	}
 
@@ -389,18 +418,25 @@ func (s *Server) handleLead(w http.ResponseWriter, r *http.Request) {
 
 	// 1. Send notification email to project owner(s)
 	if len(s.cfg.NotifyTo) > 0 {
+		repoLine := ""
+		repoHTML := ""
+		if rec.RepoURL != "" {
+			repoLine = fmt.Sprintf("Repositorio: %s\n", rec.RepoURL)
+			repoHTML = fmt.Sprintf(`<p style="margin:4px 0;"><strong>Repositorio:</strong> <code>%s</code></p>`, html.EscapeString(rec.RepoURL))
+		}
 		notifyText := fmt.Sprintf(
-			"Nueva solicitud en Sentinel-IA\n\nID: %s\nFecha: %s\nNombre: %s\nEmail: %s\nEmpresa / Rol: %s\nPlan: %s\n\nMensaje:\n%s\n",
-			rec.ID, rec.ReceivedAt.Format(time.RFC3339), rec.Name, rec.Email, rec.Company, rec.Plan, rec.Message,
+			"Nueva solicitud en Sentinel-IA\n\nID: %s\nFecha: %s\nNombre: %s\nEmail: %s\nEmpresa / Rol: %s\nPlan: %s\n%s\nMensaje:\n%s\n",
+			rec.ID, rec.ReceivedAt.Format(time.RFC3339), rec.Name, rec.Email, rec.Company, rec.Plan, repoLine, rec.Message,
 		)
 		notifyHTML := fmt.Sprintf(
 			`<div style="font-family:-apple-system,BlinkMacSystemFont,sans-serif;background:#090d14;color:#e2e8f0;padding:24px;border-radius:10px;border:1px solid #1e293b;">`+
-				`<h2 style="color:#22d3ee;margin:0 0 12px;">Nueva solicitud Enterprise — Sentinel-IA</h2>`+
+				`<h2 style="color:#22d3ee;margin:0 0 12px;">Nueva solicitud — Sentinel-IA</h2>`+
 				`<p style="margin:4px 0;"><strong>ID:</strong> %s</p>`+
 				`<p style="margin:4px 0;"><strong>Nombre:</strong> %s</p>`+
 				`<p style="margin:4px 0;"><strong>Email:</strong> %s</p>`+
 				`<p style="margin:4px 0;"><strong>Empresa / Rol:</strong> %s</p>`+
 				`<p style="margin:4px 0;"><strong>Plan:</strong> %s</p>`+
+				`%s`+
 				`<pre style="background:#111827;border:1px solid #334155;padding:12px;border-radius:6px;white-space:pre-wrap;color:#e2e8f0;">%s</pre>`+
 				`</div>`,
 			html.EscapeString(rec.ID),
@@ -408,6 +444,7 @@ func (s *Server) handleLead(w http.ResponseWriter, r *http.Request) {
 			html.EscapeString(rec.Email),
 			html.EscapeString(rec.Company),
 			html.EscapeString(rec.Plan),
+			repoHTML,
 			html.EscapeString(rec.Message),
 		)
 		if err := s.sendResendEmail(ctx, rec.ID+"-notify", resendEmailRequest{
@@ -423,6 +460,7 @@ func (s *Server) handleLead(w http.ResponseWriter, r *http.Request) {
 	}
 
 	// 2. Send confirmation email to applicant
+	confirmSubject := "Hemos recibido tu solicitud — Sentinel-IA"
 	confirmText := fmt.Sprintf(
 		"Hola %s,\n\nHemos recibido tu solicitud sobre %s en Sentinel-IA (referencia: %s).\nNuestro equipo te responderá en menos de 24 horas hábiles para coordinar una demo técnica privada.\n\nDocumentación y arquitectura: https://sentinel.nexusaiholding.com/docs/README.md\nLicenciamiento comercial: https://sentinel.nexusaiholding.com/docs/COMMERCIAL_LICENSE.md\n\n— Equipo Sentinel-IA\n",
 		rec.Name, rec.Plan, rec.ID,
@@ -439,11 +477,32 @@ func (s *Server) handleLead(w http.ResponseWriter, r *http.Request) {
 		html.EscapeString(rec.Plan),
 		html.EscapeString(rec.ID),
 	)
+	if rec.RepoURL != "" {
+		confirmSubject = "Tu Escaneo de Seguridad Express está en marcha — Sentinel-IA"
+		confirmText = fmt.Sprintf(
+			"Hola %s,\n\nHemos recibido tu solicitud de Escaneo de Seguridad Express Gratuito para:\n%s\nReferencia: %s\n\nAnalizaremos tu repositorio público en busca de vulnerabilidades críticas y secretos expuestos, y te enviaremos el informe claro a este mismo correo.\n\n¿Vas a lanzar pronto y quieres Auditoría Profunda de repos privados + plan de remediación paso a paso (199 EUR pago único)?\nhttps://sentinel.nexusaiholding.com/#oferta\n\n— Equipo Sentinel-IA\n",
+			rec.Name, rec.RepoURL, rec.ID,
+		)
+		confirmHTML = fmt.Sprintf(
+			`<div style="font-family:-apple-system,BlinkMacSystemFont,sans-serif;background:#090d14;color:#e2e8f0;padding:24px;border-radius:10px;border:1px solid #1e293b;max-width:600px;">`+
+				`<h2 style="color:#22d3ee;margin:0 0 12px;">Escaneo Express recibido — Sentinel-IA</h2>`+
+				`<p style="line-height:1.6;">Hola <strong>%s</strong>,</p>`+
+				`<p style="line-height:1.6;">Hemos puesto en cola tu <strong>Escaneo de Seguridad Express Gratuito</strong> para:</p>`+
+				`<pre style="background:#111827;border:1px solid #334155;padding:10px;border-radius:6px;color:#10b981;">%s</pre>`+
+				`<p style="line-height:1.6;">Referencia: <code>%s</code>. Te enviaremos el informe de vulnerabilidades críticas a este mismo correo.</p>`+
+				`<p style="line-height:1.6;color:#94a3b8;font-size:13px;">¿Necesitas auditar repositorios privados con plan de remediación paso a paso? <a href="https://sentinel.nexusaiholding.com/#oferta" style="color:#22d3ee;">Auditoría Profunda — 199 EUR (pago único)</a>.</p>`+
+				`<p style="margin-top:20px;color:#10b981;font-size:13px;">Sentinel-IA · Secure by Default</p>`+
+				`</div>`,
+			html.EscapeString(rec.Name),
+			html.EscapeString(rec.RepoURL),
+			html.EscapeString(rec.ID),
+		)
+	}
 	if err := s.sendResendEmail(ctx, rec.ID+"-confirm", resendEmailRequest{
 		From:    s.cfg.From,
 		To:      []string{rec.Email},
 		ReplyTo: s.cfg.ReplyTo,
-		Subject: "Hemos recibido tu solicitud — Sentinel-IA",
+		Subject: confirmSubject,
 		Text:    confirmText,
 		HTML:    confirmHTML,
 	}); err != nil {
@@ -487,9 +546,10 @@ func main() {
 		PayPalClientSecret:    os.Getenv("PAYPAL_CLIENT_SECRET"),
 		PayPalWebhookID:       os.Getenv("PAYPAL_WEBHOOK_ID"),
 		PayPalMerchantID:      os.Getenv("PAYPAL_MERCHANT_ID"),
-		PayPalPaymentLinkSolo: os.Getenv("PAYPAL_PAYMENT_LINK_SOLO"),
-		PayPalPaymentLinkTeam:  os.Getenv("PAYPAL_PAYMENT_LINK_TEAM"),
-		LicensePrivKeyFile:     os.Getenv("SENTINEL_LICENSE_PRIVKEY_FILE"),
+		PayPalPaymentLinkSolo:     os.Getenv("PAYPAL_PAYMENT_LINK_SOLO"),
+		PayPalPaymentLinkTeam:     os.Getenv("PAYPAL_PAYMENT_LINK_TEAM"),
+		PayPalPaymentLinkAudit199: os.Getenv("PAYPAL_PAYMENT_LINK_AUDIT_199"),
+		LicensePrivKeyFile:        os.Getenv("SENTINEL_LICENSE_PRIVKEY_FILE"),
 		MailTriageFile:         os.Getenv("MAIL_TRIAGE_FILE"),
 		HostingerMailAPIBase:   os.Getenv("HOSTINGER_MAIL_API_BASE"),
 		HostingerMailToken:     os.Getenv("HOSTINGER_MAIL_API_TOKEN"),
