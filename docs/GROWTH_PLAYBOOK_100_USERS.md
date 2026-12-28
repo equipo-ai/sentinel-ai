@@ -101,6 +101,8 @@ If anyone wants me to scan their repo today and give concrete fix notes in the c
 
 ## 4. DMs Humanos 1-a-1 (Cero spam, valor primero)
 
+> **Regla de oro:** **Nunca menciones `199 €` en el primer mensaje en frío.** Ofrece primero el Escaneo Express gratuito (o comparte un hallazgo real breve). El upsell de `199 €` va únicamente *después* de entregar valor real dentro de `report.md`.
+
 **Español (X / LinkedIn):**
 > Hola [Nombre], vi el lanzamiento de [Producto]. Construimos Sentinel-IA (seguridad sin telemetría en Rust/Go) y estoy haciendo 5 Escaneos Express gratuitos de repos públicos para detectar claves expuestas o fallos críticos antes de que escaléis. ¿Te paso el informe sin compromiso? https://sentinel.nexusaiholding.com/
 
