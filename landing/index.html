@@ -23,15 +23,16 @@
           </span>
         </a>
         <nav class="nav-links" aria-label="Navegación principal">
-          <a href="#problema">Problema</a>
-          <a href="#solucion">Solución</a>
-          <a href="#oferta">Oferta</a>
-          <a href="#faq">FAQ</a>
-          <a href="/enterprise.html">Plataforma Enterprise</a>
+          <a href="#problema" data-i18n="nav_problem">Problema</a>
+          <a href="#solucion" data-i18n="nav_solution">Solución</a>
+          <a href="#oferta" data-i18n="nav_offer">Oferta</a>
+          <a href="#faq" data-i18n="nav_faq">FAQ</a>
+          <a href="/enterprise.html" data-i18n="nav_enterprise">Plataforma Enterprise</a>
         </nav>
         <div class="nav-actions">
+          <button type="button" id="lang-toggle" class="btn lang-btn" aria-label="Switch language">EN</button>
           <a class="btn" href="https://github.com/equipo-ai/sentinel-ai" target="_blank" rel="noopener noreferrer">GitHub</a>
-          <a class="btn btn-primary" href="#escanear">Escanear mi repo</a>
+          <a class="btn btn-primary" href="#escanear" data-i18n="nav_cta">Escanear mi repo</a>
         </div>
       </div>
     </header>
@@ -43,42 +44,42 @@
           <div class="hero-copy">
             <div class="eyebrow">
               <span class="pulse-dot" aria-hidden="true"></span>
-              Oferta de hoy · Escaneo Express Gratuito en &lt;5 min
+              <span data-i18n="hero_eyebrow">Oferta de hoy · Escaneo Express Gratuito en &lt;5 min</span>
             </div>
-            <h1>¿Tu código es un <span class="accent-danger">riesgo</span> para tu startup?</h1>
-            <p class="lead">
+            <h1 data-i18n-html="hero_title">¿Tu código es un <span class="accent-danger">riesgo</span> para tu startup?</h1>
+            <p class="lead" data-i18n-html="hero_subtitle">
               Detectamos vulnerabilidades críticas, secretos expuestos y deuda técnica de alto impacto en tu repositorio en menos de 5 minutos. <strong>Sin compromiso. Sin riesgo.</strong>
             </p>
             <div class="hero-ctas">
-              <a class="btn btn-primary btn-lg" href="#express-scan-form">ESCANEAR MI REPO AHORA</a>
-              <a class="btn btn-lg" href="#oferta">Auditoría Profunda — 199 €</a>
+              <a class="btn btn-primary btn-lg" href="#express-scan-form" data-i18n="hero_cta_primary">ESCANEAR MI REPO AHORA</a>
+              <a class="btn btn-lg" href="#oferta" data-i18n="hero_cta_secondary">Auditoría Profunda — 199 €</a>
             </div>
-            <p class="hero-meta">
+            <p class="hero-meta" data-i18n="hero_meta">
               0 cookies de seguimiento · Sin llamadas comerciales obligatorias · Reporte directo a tu email
             </p>
           </div>
 
           <div class="express-card" aria-label="Formulario de Escaneo de Seguridad Express Gratuito">
             <div class="express-card-head">
-              <span class="badge badge-allow">GRATIS</span>
-              <span class="express-meta">Respuesta prioritaria</span>
+              <span class="badge badge-allow" data-i18n="express_badge">GRATIS</span>
+              <span class="express-meta" data-i18n="express_meta">Respuesta prioritaria</span>
             </div>
-            <h2>Escaneo Express de tu Repo</h2>
-            <p class="express-sub">Introduce la URL pública de tu repositorio y tu email. Te enviaremos el informe de vulnerabilidades críticas sin compromiso.</p>
+            <h2 data-i18n="express_title">Escaneo Express de tu Repo</h2>
+            <p class="express-sub" data-i18n="express_sub">Introduce la URL pública de tu repositorio y tu email. Te enviaremos el informe de vulnerabilidades críticas sin compromiso.</p>
             <form id="express-scan-form" class="lead-form express-form" data-endpoint="/api/lead" novalidate>
               <input type="text" name="website" class="hp-field" tabindex="-1" autocomplete="off" aria-hidden="true" />
               <label>
-                1. URL del repositorio público
-                <input type="url" name="repo_url" required placeholder="https://github.com/tu-startup/tu-app" autocomplete="url" />
+                <span data-i18n="express_label_repo">1. URL del repositorio público</span>
+                <input type="url" name="repo_url" required placeholder="https://github.com/tu-startup/tu-app" data-i18n-placeholder="express_ph_repo" autocomplete="url" />
               </label>
               <label>
-                2. Tu email
-                <input type="email" name="email" required placeholder="founder@tustartup.com" autocomplete="email" />
+                <span data-i18n="express_label_email">2. Tu email</span>
+                <input type="email" name="email" required placeholder="founder@tustartup.com" data-i18n-placeholder="express_ph_email" autocomplete="email" />
               </label>
-              <button type="submit" class="btn btn-primary btn-lg btn-block">ESCANEAR MI REPO AHORA</button>
+              <button type="submit" class="btn btn-primary btn-lg btn-block" data-i18n="express_submit">ESCANEAR MI REPO AHORA</button>
               <div id="express-feedback" class="form-feedback" role="status" aria-live="polite"></div>
             </form>
-            <p class="express-privacy">¿Prefieres repo privado? Elige <a href="#oferta">Auditoría Profunda (199 € pago único)</a>.</p>
+            <p class="express-privacy" data-i18n-html="express_private">¿Prefieres repo privado? Elige <a href="#oferta">Auditoría Profunda (199 € pago único)</a>.</p>
           </div>
         </div>
       </section>
@@ -86,7 +87,7 @@
       <!-- STACK CONTEXT (HONEST TECHNICAL COMPATIBILITY) -->
       <section class="stack-strip" aria-label="Stacks compatibles">
         <div class="container stack-inner">
-          <p class="stack-label">Diseñado para equipos que no pueden permitirse un hackeo.</p>
+          <p class="stack-label" data-i18n="stack_label">Diseñado para equipos que no pueden permitirse un hackeo.</p>
           <div class="stack-badges">
             <span class="stack-chip">GitHub</span>
             <span class="stack-chip">Node.js</span>
@@ -102,26 +103,26 @@
       <section id="problema" class="section">
         <div class="container">
           <div class="section-head">
-            <span class="kicker kicker-danger">El Problema</span>
-            <h2>El 90% de las startups ignoran su deuda técnica hasta que es demasiado tarde.</h2>
-            <p>Un solo fallo de seguridad crítico antes de lanzar o levantar inversión puede frenar meses de producto.</p>
+            <span class="kicker kicker-danger" data-i18n="prob_kicker">El Problema</span>
+            <h2 data-i18n="prob_title">El 90% de las startups ignoran su deuda técnica hasta que es demasiado tarde.</h2>
+            <p data-i18n="prob_sub">Un solo fallo de seguridad crítico antes de lanzar o levantar inversión puede frenar meses de producto.</p>
           </div>
 
           <div class="impact-grid">
             <article class="card card-problem">
-              <div class="impact-num">6 meses</div>
-              <h3>De retraso en tu lanzamiento</h3>
-              <p>Parchear de urgencia en producción multiplica costes y congela tu roadmap cuando más velocidad necesitas.</p>
+              <div class="impact-num" data-i18n="prob1_num">6 meses</div>
+              <h3 data-i18n="prob1_title">De retraso en tu lanzamiento</h3>
+              <p data-i18n="prob1_desc">Parchear de urgencia en producción multiplica costes y congela tu roadmap cuando más velocidad necesitas.</p>
             </article>
             <article class="card card-problem">
-              <div class="impact-num">Pérdida total</div>
-              <h3>De la confianza de tus inversores</h3>
-              <p>Un incidente o secreto filtrado en GitHub destruye meses de credibilidad en plena due diligence o beta abierta.</p>
+              <div class="impact-num" data-i18n="prob2_num">Pérdida total</div>
+              <h3 data-i18n="prob2_title">De la confianza de tus inversores</h3>
+              <p data-i18n="prob2_desc">Un incidente o secreto filtrado en GitHub destruye meses de credibilidad en plena due diligence o beta abierta.</p>
             </article>
             <article class="card card-problem">
-              <div class="impact-num">Multas</div>
-              <h3>Por fugas de datos</h3>
-              <p>Exponer datos de clientes o credenciales API sin controles previos puede acarrear sanciones RGPD y bajas masivas.</p>
+              <div class="impact-num" data-i18n="prob3_num">Multas</div>
+              <h3 data-i18n="prob3_title">Por fugas de datos</h3>
+              <p data-i18n="prob3_desc">Exponer datos de clientes o credenciales API sin controles previos puede acarrear sanciones RGPD y bajas masivas.</p>
             </article>
           </div>
         </div>
@@ -131,26 +132,26 @@
       <section id="solucion" class="section section-alt">
         <div class="container">
           <div class="section-head">
-            <span class="kicker">La Solución</span>
-            <h2>Sentinel-IA: Tu guardia de seguridad automatizada.</h2>
-            <p>No esperes a ser el próximo caso de estudio de un ciberataque.</p>
+            <span class="kicker" data-i18n="sol_kicker">La Solución</span>
+            <h2 data-i18n="sol_title">Sentinel-IA: Tu guardia de seguridad automatizada.</h2>
+            <p data-i18n="sol_sub">No esperes a ser el próximo caso de estudio de un ciberataque.</p>
           </div>
 
           <div class="impact-grid">
             <article class="card card-solution">
-              <span class="badge badge-allow">Detección</span>
-              <h3>Detección en Minutos</h3>
-              <p>Analizamos tu código en busca de fallos críticos, claves expuestas, ejecuciones inseguras y deuda técnica peligrosa.</p>
+              <span class="badge badge-allow" data-i18n="sol1_badge">Detección</span>
+              <h3 data-i18n="sol1_title">Detección en Minutos</h3>
+              <p data-i18n="sol1_desc">Analizamos tu código en busca de fallos críticos, claves expuestas, ejecuciones inseguras y deuda técnica peligrosa.</p>
             </article>
             <article class="card card-solution">
-              <span class="badge badge-seatbelt">Accionable</span>
-              <h3>Reporte Claro</h3>
-              <p>Sin ruido ni PDFs eternos de relleno: te decimos exactamente qué está roto, dónde está y cómo arreglarlo.</p>
+              <span class="badge badge-seatbelt" data-i18n="sol2_badge">Accionable</span>
+              <h3 data-i18n="sol2_title">Reporte Claro</h3>
+              <p data-i18n="sol2_desc">Sin ruido ni PDFs eternos de relleno: te decimos exactamente qué está roto, dónde está y cómo arreglarlo.</p>
             </article>
             <article class="card card-solution">
-              <span class="badge badge-kali">Directo</span>
-              <h3>Sin Complicaciones</h3>
-              <p>Sin reuniones de 1 hora ni ciclos eternos de ventas. Envías el enlace y recibes resultados listos para parchear.</p>
+              <span class="badge badge-kali" data-i18n="sol3_badge">Directo</span>
+              <h3 data-i18n="sol3_title">Sin Complicaciones</h3>
+              <p data-i18n="sol3_desc">Sin reuniones de 1 hora ni ciclos eternos de ventas. Envías el enlace y recibes resultados listos para parchear.</p>
             </article>
           </div>
         </div>
@@ -160,60 +161,60 @@
       <section id="oferta" class="section">
         <div class="container">
           <div class="section-head">
-            <span class="kicker">La Oferta de Hoy</span>
-            <h2>Empieza gratis. Escala solo si ves valor real.</h2>
-            <p>Sin suscripciones forzosas ni permanencias. Paga únicamente cuando necesites una auditoría completa lista para lanzar.</p>
+            <span class="kicker" data-i18n="offer_kicker">La Oferta de Hoy</span>
+            <h2 data-i18n="offer_title">Empieza gratis. Escala solo si ves valor real.</h2>
+            <p data-i18n="offer_sub">Sin suscripciones forzosas ni permanencias. Paga únicamente cuando necesites una auditoría completa lista para lanzar.</p>
           </div>
 
           <div class="pricing-grid">
             <article class="tier-card">
               <div class="tier-head">
-                <span class="badge badge-seatbelt">Validación rápida</span>
-                <h3>1. Escaneo Express</h3>
-                <div class="price">GRATIS</div>
-                <div class="price-sub">Sin tarjeta · Sin compromiso</div>
+                <span class="badge badge-seatbelt" data-i18n="t1_badge">Validación rápida</span>
+                <h3 data-i18n="t1_title">1. Escaneo Express</h3>
+                <div class="price" data-i18n="t1_price">GRATIS</div>
+                <div class="price-sub" data-i18n="t1_sub">Sin tarjeta · Sin compromiso</div>
               </div>
               <ul class="tier-list">
-                <li>Análisis de un repositorio público.</li>
-                <li>Informe de vulnerabilidades críticas.</li>
-                <li><strong>Ideal para:</strong> validar la necesidad.</li>
+                <li data-i18n="t1_li1">Análisis de un repositorio público.</li>
+                <li data-i18n="t1_li2">Informe de vulnerabilidades críticas.</li>
+                <li data-i18n-html="t1_li3"><strong>Ideal para:</strong> validar la necesidad.</li>
               </ul>
-              <a class="btn btn-block" href="#escanear">ESCANEAR MI REPO AHORA</a>
+              <a class="btn btn-block" href="#escanear" data-i18n="t1_cta">ESCANEAR MI REPO AHORA</a>
             </article>
 
             <article class="tier-card tier-featured">
               <div class="tier-head">
-                <span class="badge badge-allow">Oferta de hoy · Pago único</span>
-                <h3>2. Auditoría Profunda</h3>
+                <span class="badge badge-allow" data-i18n="t2_badge">Oferta de hoy · Pago único</span>
+                <h3 data-i18n="t2_title">2. Auditoría Profunda</h3>
                 <div class="price">199 €</div>
-                <div class="price-sub">Pago único · Sin compromiso ni suscripción</div>
+                <div class="price-sub" data-i18n="t2_sub">Pago único · Sin compromiso ni suscripción</div>
               </div>
               <ul class="tier-list">
-                <li>Análisis de repositorios privados.</li>
-                <li>Plan de remediación paso a paso.</li>
-                <li>Soporte prioritario por email.</li>
-                <li><strong>Ideal para:</strong> equipos que van a lanzar pronto.</li>
+                <li data-i18n="t2_li1">Análisis de repositorios privados.</li>
+                <li data-i18n="t2_li2">Plan de remediación paso a paso.</li>
+                <li data-i18n="t2_li3">Soporte prioritario por email.</li>
+                <li data-i18n-html="t2_li4"><strong>Ideal para:</strong> equipos que van a lanzar pronto.</li>
               </ul>
-              <button class="btn btn-primary btn-lg btn-block" type="button" data-checkout-sku="deep-audit-199">QUIERO AUDITORÍA PROFUNDA</button>
+              <button class="btn btn-primary btn-lg btn-block" type="button" data-checkout-sku="deep-audit-199" data-i18n="t2_cta">QUIERO AUDITORÍA PROFUNDA</button>
             </article>
 
             <article class="tier-card">
               <div class="tier-head">
-                <span class="badge badge-kali">Próximamente</span>
-                <h3>3. Monitorización Continua</h3>
+                <span class="badge badge-kali" data-i18n="t3_badge">Próximamente</span>
+                <h3 data-i18n="t3_title">3. Monitorización Continua</h3>
                 <div class="price">SaaS</div>
-                <div class="price-sub">Acceso anticipado para equipos maduros</div>
+                <div class="price-sub" data-i18n="t3_sub">Acceso anticipado para equipos maduros</div>
               </div>
               <ul class="tier-list">
-                <li>Alertas en tiempo real.</li>
-                <li>Integración con CI/CD.</li>
-                <li><strong>Ideal para:</strong> equipos maduros.</li>
+                <li data-i18n="t3_li1">Alertas en tiempo real.</li>
+                <li data-i18n="t3_li2">Integración con CI/CD.</li>
+                <li data-i18n-html="t3_li3"><strong>Ideal para:</strong> equipos maduros.</li>
               </ul>
-              <button class="btn btn-block" type="button" id="waitlist-btn">Avísame al lanzar</button>
+              <button class="btn btn-block" type="button" id="waitlist-btn" data-i18n="t3_cta">Avísame al lanzar</button>
             </article>
           </div>
 
-          <p class="pricing-note">
+          <p class="pricing-note" data-i18n-html="offer_note">
             ¿Buscas la plataforma completa Open Source (AGPL-3.0), servidor MCP local, licencias anuales Enterprise (149 € / 490 €) o White Label?
             <a href="/enterprise.html">Ver Sentinel-IA Workbench &amp; Enterprise →</a>
           </p>
@@ -224,22 +225,22 @@
       <section id="faq" class="section section-alt">
         <div class="container">
           <div class="section-head">
-            <span class="kicker">Preguntas Frecuentes</span>
-            <h2>Todo claro antes de enviar tu repo</h2>
+            <span class="kicker" data-i18n="faq_kicker">Preguntas Frecuentes</span>
+            <h2 data-i18n="faq_title">Todo claro antes de enviar tu repo</h2>
           </div>
 
           <div class="faq-list">
             <details class="faq-item" open>
-              <summary>¿Es seguro subir mi código?</summary>
-              <p>Sí. Usamos cifrado de extremo a extremo y una arquitectura local <em>fail-closed</em> sin telemetría. No almacenamos tu código más allá del tiempo estrictamente necesario para generar tu análisis.</p>
+              <summary data-i18n="faq1_q">¿Es seguro subir mi código?</summary>
+              <p data-i18n-html="faq1_a">Sí. Usamos cifrado de extremo a extremo y una arquitectura local <em>fail-closed</em> sin telemetría. No almacenamos tu código más allá del tiempo estrictamente necesario para generar tu análisis.</p>
             </details>
             <details class="faq-item">
-              <summary>¿Qué tecnologías analizáis?</summary>
-              <p>Node.js, Python, React, Vue, Go, Rust y cualquier stack basado en Git (incluido escaneo de secretos expuestos y configuraciones inseguras).</p>
+              <summary data-i18n="faq2_q">¿Qué tecnologías analizáis?</summary>
+              <p data-i18n="faq2_a">Node.js, Python, React, Vue, Go, Rust y cualquier stack basado en Git (incluido escaneo de secretos expuestos y configuraciones inseguras).</p>
             </details>
             <details class="faq-item">
-              <summary>¿Qué pasa si encuentro un fallo crítico?</summary>
-              <p>Te lo notificamos inmediatamente con la ubicación exacta y las instrucciones claras para parchearlo antes de que llegue a producción o afecte a tus usuarios.</p>
+              <summary data-i18n="faq3_q">¿Qué pasa si encuentro un fallo crítico?</summary>
+              <p data-i18n="faq3_a">Te lo notificamos inmediatamente con la ubicación exacta y las instrucciones claras para parchearlo antes de que llegue a producción o afecte a tus usuarios.</p>
             </details>
           </div>
         </div>
@@ -251,29 +252,29 @@
       <form id="audit-checkout-form" class="checkout-form" novalidate>
         <div class="checkout-head">
           <div>
-            <span class="kicker">Pago único seguro vía PayPal</span>
-            <h3 id="audit-checkout-title">Auditoría Profunda — 199 €</h3>
+            <span class="kicker" data-i18n="m_audit_kicker">Pago único seguro vía PayPal</span>
+            <h3 id="audit-checkout-title" data-i18n="m_audit_title">Auditoría Profunda — 199 €</h3>
           </div>
-          <button type="button" id="audit-checkout-close" class="copy-btn" aria-label="Cerrar">Cerrar</button>
+          <button type="button" id="audit-checkout-close" class="copy-btn" aria-label="Cerrar" data-i18n="close_btn">Cerrar</button>
         </div>
-        <p class="checkout-summary">Repos privados + plan de remediación paso a paso + soporte prioritario por email — <strong>199,00 EUR</strong> (pago único).</p>
+        <p class="checkout-summary" data-i18n-html="m_audit_sum">Repos privados + plan de remediación paso a paso + soporte prioritario por email — <strong>199,00 EUR</strong> (pago único).</p>
         <label>
-          Nombre completo
+          <span data-i18n="m_audit_name">Nombre completo</span>
           <input type="text" name="customer_name" required placeholder="Alex García" />
         </label>
         <label>
-          Email donde recibir el informe
+          <span data-i18n="m_audit_email">Email donde recibir el informe</span>
           <input type="email" name="customer_email" required placeholder="founder@tustartup.com" />
         </label>
         <label>
-          Repo o stack principal (opcional)
+          <span data-i18n="m_audit_stack">Repo o stack principal (opcional)</span>
           <input type="text" name="company" placeholder="github.com/org/repo · Node.js + React" />
         </label>
         <label class="checkbox-label">
           <input type="checkbox" name="accepted_terms" required />
-          <span>Acepto los <a href="/terminos.html">Términos de Servicio</a> y la <a href="/reembolsos.html">Política de Reembolsos</a>. El análisis comienza tras confirmarse el cobro liquidado (<code>COMPLETED</code>).</span>
+          <span data-i18n-html="m_audit_terms">Acepto los <a href="/terminos.html">Términos de Servicio</a> y la <a href="/reembolsos.html">Política de Reembolsos</a>. El análisis comienza tras confirmarse el cobro liquidado (<code>COMPLETED</code>).</span>
         </label>
-        <button type="submit" id="audit-checkout-submit" class="btn btn-primary btn-lg btn-block">Continuar al pago (199 €)</button>
+        <button type="submit" id="audit-checkout-submit" class="btn btn-primary btn-lg btn-block" data-i18n="m_audit_submit">Continuar al pago (199 €)</button>
         <div id="audit-checkout-feedback" class="form-feedback" role="status" aria-live="polite"></div>
       </form>
     </dialog>
@@ -283,21 +284,21 @@
       <form id="waitlist-form" class="checkout-form" novalidate>
         <div class="checkout-head">
           <div>
-            <span class="kicker">Acceso anticipado</span>
-            <h3 id="waitlist-title">Monitorización Continua (SaaS)</h3>
+            <span class="kicker" data-i18n="m_wait_kicker">Acceso anticipado</span>
+            <h3 id="waitlist-title" data-i18n="m_wait_title">Monitorización Continua (SaaS)</h3>
           </div>
-          <button type="button" id="waitlist-close" class="copy-btn" aria-label="Cerrar">Cerrar</button>
+          <button type="button" id="waitlist-close" class="copy-btn" aria-label="Cerrar" data-i18n="close_btn">Cerrar</button>
         </div>
-        <p class="checkout-summary">Te avisaremos cuando abramos el acceso a alertas en tiempo real e integración CI/CD.</p>
+        <p class="checkout-summary" data-i18n="m_wait_sum">Te avisaremos cuando abramos el acceso a alertas en tiempo real e integración CI/CD.</p>
         <label>
-          Email corporativo
+          <span data-i18n="m_wait_email">Email corporativo</span>
           <input type="email" name="email" required placeholder="cto@tustartup.com" />
         </label>
         <label>
-          Stack o CI/CD (opcional)
+          <span data-i18n="m_wait_stack">Stack o CI/CD (opcional)</span>
           <input type="text" name="company" placeholder="GitHub Actions · Node.js / Python" />
         </label>
-        <button type="submit" class="btn btn-primary btn-lg btn-block">Unirme a la lista prioritaria</button>
+        <button type="submit" class="btn btn-primary btn-lg btn-block" data-i18n="m_wait_submit">Unirme a la lista prioritaria</button>
         <div id="waitlist-feedback" class="form-feedback" role="status" aria-live="polite"></div>
       </form>
     </dialog>
@@ -308,11 +309,11 @@
           <strong>Sentinel-IA</strong> · Nexus AI Holding · <a href="mailto:contacto@nexusaiholding.com">contacto@nexusaiholding.com</a>
         </div>
         <div class="footer-links">
-          <a href="/enterprise.html">Plataforma Enterprise</a>
+          <a href="/enterprise.html" data-i18n="footer_enterprise">Plataforma Enterprise</a>
           <a href="https://github.com/equipo-ai/sentinel-ai" target="_blank" rel="noopener noreferrer">GitHub</a>
-          <a href="/terminos.html">Términos</a>
-          <a href="/privacidad.html">Privacidad</a>
-          <a href="/reembolsos.html">Reembolsos</a>
+          <a href="/terminos.html" data-i18n="footer_terms">Términos</a>
+          <a href="/privacidad.html" data-i18n="footer_privacy">Privacidad</a>
+          <a href="/reembolsos.html" data-i18n="footer_refunds">Reembolsos</a>
         </div>
       </div>
     </footer>

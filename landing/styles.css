@@ -713,6 +713,14 @@ button:focus-visible {
   display: none;
 }
 
+.lang-btn {
+  font-family: var(--mono);
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 0.45rem 0.7rem;
+  min-width: 44px;
+}
+
 /* Lead Magnet Homepage */
 .hero-magnet {
   padding: 4rem 0 3.2rem;
