@@ -638,7 +638,7 @@ func (s *Server) fulfillVerifiedCapture(ctx context.Context, orderID string, ver
 				`<pre style="background:#06090f;border:1px solid #334155;padding:12px;border-radius:6px;white-space:pre-wrap;word-break:break-all;color:#22d3ee;font-size:12px;">%s</pre>`+
 				`<p style="margin:16px 0 6px;font-size:13px;color:#94a3b8;">Instalación rápida:</p>`+
 				`<pre style="background:#06090f;border:1px solid #334155;padding:12px;border-radius:6px;white-space:pre-wrap;word-break:break-all;color:#10b981;font-size:12px;">%s</pre>`+
-				`<p style="margin-top:18px;font-size:12px;color:#94a3b8;">¿Necesitas factura con NIF/CIF o soporte? Responde a este correo.</p>`+
+				`<p style="margin-top:18px;font-size:12px;color:#94a3b8;">¿Necesitas soporte o ayuda con la instalación? Responde a este correo.</p>`+
 				`</div>`,
 			html.EscapeString(buyerName),
 			html.EscapeString(sku.Amount),

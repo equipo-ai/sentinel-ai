@@ -27,7 +27,7 @@ async function confirmOrder() {
       'badge-allow',
       'Recibido',
       'Gracias por tu compra en PayPal',
-      'Hemos registrado tu retorno desde PayPal. Por seguridad, verificamos la liquidación real de fondos (estado COMPLETED sin retenciones) antes de enviar tu licencia offline Ed25519 por email. Si necesitas ayuda o factura con NIF/CIF, escribe a contacto@nexusaiholding.com.',
+      'Hemos registrado tu retorno desde PayPal. Por seguridad, verificamos la liquidación real de fondos (estado COMPLETED sin retenciones) antes de enviar tu licencia offline Ed25519 por email. Si necesitas ayuda o soporte, escribe a contacto@nexusaiholding.com.',
       ''
     );
     return;
