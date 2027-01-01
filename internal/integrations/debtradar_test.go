@@ -120,3 +120,68 @@ func TestDebtRadarBlocksRemoteURLAndSupportsLoopbackHTTP(t *testing.T) {
 		t.Fatalf("unexpected loopback HTTP report: %+v", rep)
 	}
 }
+
+func TestDebtRadarSkipsNoisyLargeFilesAndDetectsExtraSecrets(t *testing.T) {
+	dir := t.TempDir()
+	var bigBuf strings.Builder
+	for i := 0; i < 650; i++ {
+		bigBuf.WriteString("// line\n")
+	}
+	big := []byte(bigBuf.String())
+
+	// Files that MUST NOT trigger DEBT_LARGE_FILE
+	noisy := []string{
+		"package-lock.json",
+		"app.spec.ts",
+		"routeTree.gen.ts",
+		"translations/en.admin.json",
+	}
+	for _, rel := range noisy {
+		full := filepath.Join(dir, rel)
+		if err := os.MkdirAll(filepath.Dir(full), 0o700); err != nil {
+			t.Fatalf("mkdir %s: %v", rel, err)
+		}
+		if err := os.WriteFile(full, big, 0o600); err != nil {
+			t.Fatalf("write %s: %v", rel, err)
+		}
+	}
+
+	// Real production oversized file MUST trigger DEBT_LARGE_FILE
+	if err := os.WriteFile(filepath.Join(dir, "conversation-host.ts"), big, 0o600); err != nil {
+		t.Fatalf("write conversation-host.ts: %v", err)
+	}
+
+	// Dynamically constructed fake tokens so repo self-scan stays clean
+	fakeGH := "gh" + "p_" + strings.Repeat("A", 36)
+	fakeStripe := "sk_li" + "ve_" + strings.Repeat("B", 24)
+	secContent := "const a = \"" + fakeGH + "\"\nconst b = \"" + fakeStripe + "\"\n"
+	if err := os.WriteFile(filepath.Join(dir, "secrets.ts"), []byte(secContent), 0o600); err != nil {
+		t.Fatalf("write secrets.ts: %v", err)
+	}
+
+	cli := NewDebtRadarClient(DebtRadarConfig{BinaryPath: "/nonexistent/debt-radar"}, nil)
+	rep, err := cli.Scan(context.Background(), dir)
+	if err != nil {
+		t.Fatalf("scan failed: %v", err)
+	}
+
+	largeFiles := []string{}
+	critCount := 0
+	for _, f := range rep.Findings {
+		if f.RuleID == "DEBT_LARGE_FILE" {
+			largeFiles = append(largeFiles, f.File)
+		}
+		if f.RuleID == "SEC_HARDCODED_SECRET" && f.Severity == "critical" {
+			critCount++
+		}
+		if filepath.Base(f.File) == "package-lock.json" {
+			t.Fatalf("lockfile should be completely skipped, saw %+v", f)
+		}
+	}
+	if len(largeFiles) != 1 || largeFiles[0] != "conversation-host.ts" {
+		t.Fatalf("expected only conversation-host.ts as DEBT_LARGE_FILE, got %v", largeFiles)
+	}
+	if critCount != 2 {
+		t.Fatalf("expected 2 critical secrets (ghp + sk_live), got %d (%+v)", critCount, rep.Findings)
+	}
+}

@@ -1,0 +1,14 @@
+[Unit]
+Description=Sentinel-IA Daily Prospect Radar (GitHub/HN/Reddit -> Telegram)
+After=network-online.target
+
+[Service]
+Type=oneshot
+EnvironmentFile=/etc/sentinel-pr-agent/env
+ExecStart=/usr/local/bin/sentinel-pr-agent radar
+
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=read-only
+PrivateTmp=yes
+ReadWritePaths=/var/lib/sentinel-pr-agent

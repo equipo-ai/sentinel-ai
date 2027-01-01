@@ -271,14 +271,58 @@ var (
 	privKeyRegex    = regexp.MustCompile(`-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----`)
 	openRouterRegex = regexp.MustCompile(`\bsk-or-v1-[A-Za-z0-9]{16,}\b`)
 	hfTokenRegex    = regexp.MustCompile(`\bhf_[A-Za-z0-9]{20,}\b`)
+	ghTokenRegex    = regexp.MustCompile(`\b(?:ghp_[A-Za-z0-9]{36}|github_pat_[A-Za-z0-9_]{50,})\b`)
+	stripeLiveRegex = regexp.MustCompile(`\bsk_live_[A-Za-z0-9]{20,}\b`)
+	slackTokenRegex = regexp.MustCompile(`\bxox[baprs]-[A-Za-z0-9-]{20,}\b`)
+	lockfileNames   = map[string]bool{
+		"package-lock.json": true,
+		"pnpm-lock.yaml":    true,
+		"yarn.lock":         true,
+		"cargo.lock":        true,
+		"go.sum":            true,
+		"composer.lock":     true,
+		"poetry.lock":       true,
+		"bun.lock":          true,
+		"bun.lockb":         true,
+	}
 )
 
+func isLockfile(relPath string) bool {
+	return lockfileNames[strings.ToLower(filepath.Base(relPath))]
+}
+
 func isTestFile(relPath string) bool {
-	lower := strings.ToLower(relPath)
+	lower := strings.ToLower(filepath.ToSlash(relPath))
 	return strings.Contains(lower, "_test.") ||
 		strings.Contains(lower, ".test.") ||
+		strings.Contains(lower, ".spec.") ||
 		strings.Contains(lower, "/test/") ||
-		strings.HasPrefix(lower, "test/")
+		strings.HasPrefix(lower, "test/") ||
+		strings.Contains(lower, "/tests/") ||
+		strings.HasPrefix(lower, "tests/") ||
+		strings.Contains(lower, "/__tests__/") ||
+		strings.HasPrefix(lower, "__tests__/") ||
+		strings.Contains(lower, "/fixtures/") ||
+		strings.Contains(lower, "/mocks/")
+}
+
+func isGeneratedOrDataFile(relPath string) bool {
+	lower := strings.ToLower(filepath.ToSlash(relPath))
+	ext := strings.ToLower(filepath.Ext(lower))
+	if ext == ".json" || ext == ".yaml" || ext == ".yml" {
+		return true
+	}
+	return strings.Contains(lower, ".gen.") ||
+		strings.Contains(lower, ".generated.") ||
+		strings.HasSuffix(lower, ".pb.go") ||
+		strings.HasSuffix(lower, ".min.js") ||
+		strings.HasSuffix(lower, ".min.css") ||
+		strings.Contains(lower, "/translations/") ||
+		strings.HasPrefix(lower, "translations/") ||
+		strings.Contains(lower, "/locales/") ||
+		strings.HasPrefix(lower, "locales/") ||
+		strings.Contains(lower, "/i18n/") ||
+		strings.HasPrefix(lower, "i18n/")
 }
 
 func (c *DebtRadarClient) scanOffline(absPath string) (DebtRadarReport, error) {
@@ -299,6 +343,9 @@ func (c *DebtRadarClient) scanOffline(absPath string) (DebtRadarReport, error) {
 		if size > c.cfg.MaxFileBytes {
 			return nil
 		}
+		if isLockfile(displayPath) {
+			return nil
+		}
 		ext := strings.ToLower(filepath.Ext(fullPath))
 		if !codeExtensions[ext] {
 			return nil
@@ -311,6 +358,7 @@ func (c *DebtRadarClient) scanOffline(absPath string) (DebtRadarReport, error) {
 
 		rep.ScannedFiles++
 		isTest := isTestFile(displayPath)
+		isGenOrData := isGeneratedOrDataFile(displayPath)
 		// Avoid self-flagging regex rule definitions inside this file itself
 		isRuleSource := filepath.Base(fullPath) == "debtradar.go"
 
@@ -322,7 +370,7 @@ func (c *DebtRadarClient) scanOffline(absPath string) (DebtRadarReport, error) {
 			line := scanner.Text()
 
 			if !isRuleSource {
-				if privKeyRegex.MatchString(line) || awsKeyRegex.MatchString(line) || openRouterRegex.MatchString(line) || hfTokenRegex.MatchString(line) {
+				if privKeyRegex.MatchString(line) || awsKeyRegex.MatchString(line) || openRouterRegex.MatchString(line) || hfTokenRegex.MatchString(line) || ghTokenRegex.MatchString(line) || stripeLiveRegex.MatchString(line) || slackTokenRegex.MatchString(line) {
 					rep.Findings = append(rep.Findings, DebtFinding{
 						Category: "security",
 						Severity: "critical",
@@ -345,7 +393,7 @@ func (c *DebtRadarClient) scanOffline(absPath string) (DebtRadarReport, error) {
 				})
 			}
 
-			if !isRuleSource {
+			if !isRuleSource && !isGenOrData {
 				if m := debtMarkerRegex.FindString(line); m != "" {
 					sev := "low"
 					if m == "FIXME" || m == "HACK" || m == "XXX" {
@@ -363,7 +411,7 @@ func (c *DebtRadarClient) scanOffline(absPath string) (DebtRadarReport, error) {
 			}
 		}
 
-		if lineNo > debtRadarLargeFileLines {
+		if !isTest && !isGenOrData && lineNo > debtRadarLargeFileLines {
 			rep.Findings = append(rep.Findings, DebtFinding{
 				Category: "maintainability",
 				Severity: "medium",
