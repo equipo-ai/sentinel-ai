@@ -200,12 +200,46 @@ sentinel-ai/
 
 ---
 
+## GitHub Action (CI/CD)
+
+Run zero-telemetry secret, unsafe shell-exec, and tech-debt checks directly on every PR — with native GitHub Job Summaries, **SARIF 2.1.0** output, and SHA256-verified multi-arch Linux binaries:
+
+```yaml
+name: Sentinel-IA Debt & Secret Radar
+on: [push, pull_request]
+
+permissions:
+  contents: read
+  security-events: write
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - id: sentinel
+        uses: equipo-ai/sentinel-ai@v1.2.0
+        with:
+          path: "."
+          fail-on-critical: "true"
+          fail-on-high: "false"
+          min-score: "0"
+          sarif-file: "sentinel-debt-radar.sarif"
+      - uses: github/codeql-action/upload-sarif@v3
+        if: always()
+        with:
+          sarif_file: ${{ steps.sentinel.outputs.sarif-file }}
+```
+
+---
+
 ## Documentation
 
 - [Architecture Overview](docs/architecture.md) · [Protocol v1](docs/protocol.md)
 - [Rules of Engagement (ROE)](docs/RULES_OF_ENGAGEMENT.md) · [Security Policy](SECURITY.md)
 - [Enterprise Architecture](docs/ENTERPRISE_ARCHITECTURE.md) · [Commercial License](COMMERCIAL_LICENSE.md)
 - [MCP Server & Debt-Radar Guide](docs/MCP_AND_DEBT_RADAR.md)
+- [Marketplace & MCP Directory Listings](docs/MARKETPLACE_LISTINGS.md)
 - [PayPal Hybrid Gateway Setup](docs/PAYPAL_SETUP.md)
 - [macOS Packaging & Notarization](docs/MACOS_PACKAGING.md)
 

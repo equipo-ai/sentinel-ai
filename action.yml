@@ -1,0 +1,111 @@
+name: "Sentinel-IA Debt & Secret Radar"
+author: "equipo-ai"
+description: "Zero-telemetry offline secret, unsafe shell-exec, and tech-debt scanner with GitHub Job Summary & SARIF 2.1.0 output."
+
+branding:
+  icon: "shield"
+  color: "blue"
+
+inputs:
+  path:
+    description: "Directory or file path to scan"
+    required: false
+    default: "."
+  fail-on-critical:
+    description: "Fail the workflow if any critical finding (e.g. leaked secret) is detected"
+    required: false
+    default: "true"
+  fail-on-high:
+    description: "Fail the workflow if any high finding (e.g. dynamic shell exec) is detected"
+    required: false
+    default: "false"
+  min-score:
+    description: "Minimum required score (0-100); 0 disables score threshold"
+    required: false
+    default: "0"
+  sarif-file:
+    description: "Output path for SARIF 2.1.0 file (set empty to disable)"
+    required: false
+    default: "sentinel-debt-radar.sarif"
+  version:
+    description: "Sentinel-IA release tag to download"
+    required: false
+    default: "v1.2.0"
+
+outputs:
+  score:
+    description: "Security and technical-debt score (0-100)"
+    value: ${{ steps.scan.outputs.score }}
+  critical:
+    description: "Number of critical findings"
+    value: ${{ steps.scan.outputs.critical }}
+  high:
+    description: "Number of high findings"
+    value: ${{ steps.scan.outputs.high }}
+  medium:
+    description: "Number of medium findings"
+    value: ${{ steps.scan.outputs.medium }}
+  low:
+    description: "Number of low findings"
+    value: ${{ steps.scan.outputs.low }}
+  total:
+    description: "Total number of findings"
+    value: ${{ steps.scan.outputs.total }}
+  sarif-file:
+    description: "Path to the generated SARIF 2.1.0 report"
+    value: ${{ steps.scan.outputs.sarif-file }}
+
+runs:
+  using: "composite"
+  steps:
+    - name: Run Sentinel-IA debt-radar (offline, SHA256 verified)
+      id: scan
+      shell: bash
+      env:
+        INPUT_PATH: ${{ inputs.path }}
+        INPUT_FAIL_CRITICAL: ${{ inputs.fail-on-critical }}
+        INPUT_FAIL_HIGH: ${{ inputs.fail-on-high }}
+        INPUT_MIN_SCORE: ${{ inputs.min-score }}
+        INPUT_SARIF_FILE: ${{ inputs.sarif-file }}
+        INPUT_VERSION: ${{ inputs.version }}
+      run: |
+        set -euo pipefail
+        ARCH="$(uname -m)"
+        case "$ARCH" in
+          x86_64) BIN_NAME="sentinel-debt-radar-linux-amd64" ;;
+          aarch64|arm64) BIN_NAME="sentinel-debt-radar-linux-arm64" ;;
+          *)
+            echo "::error::Unsupported runner architecture: $ARCH"
+            exit 2
+            ;;
+        esac
+
+        TMPDIR_DL="$(mktemp -d)"
+        trap 'rm -rf "$TMPDIR_DL"' EXIT
+        BASE_URL="https://github.com/equipo-ai/sentinel-ai/releases/download/${INPUT_VERSION}"
+
+        curl -fsSL "${BASE_URL}/${BIN_NAME}" -o "${TMPDIR_DL}/${BIN_NAME}"
+        curl -fsSL "${BASE_URL}/SHA256SUMS" -o "${TMPDIR_DL}/SHA256SUMS"
+        (
+          cd "$TMPDIR_DL"
+          grep "  ${BIN_NAME}$" SHA256SUMS | sha256sum -c -
+        )
+        chmod 0755 "${TMPDIR_DL}/${BIN_NAME}"
+
+        ARGS=(
+          --path "$INPUT_PATH"
+          "--fail-on-critical=${INPUT_FAIL_CRITICAL}"
+          "--fail-on-high=${INPUT_FAIL_HIGH}"
+          --min-score "$INPUT_MIN_SCORE"
+        )
+        if [[ -n "$INPUT_SARIF_FILE" ]]; then
+          ARGS+=(--sarif "$INPUT_SARIF_FILE")
+        fi
+        if [[ -n "${GITHUB_STEP_SUMMARY:-}" ]]; then
+          ARGS+=(--summary-file "$GITHUB_STEP_SUMMARY")
+        fi
+        if [[ -n "${GITHUB_OUTPUT:-}" ]]; then
+          ARGS+=(--github-output "$GITHUB_OUTPUT")
+        fi
+
+        "${TMPDIR_DL}/${BIN_NAME}" "${ARGS[@]}"
